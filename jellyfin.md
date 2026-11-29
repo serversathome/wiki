@@ -4,7 +4,7 @@ description: >-
   A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic
   hardware transcoding
 published: true
-date: '2026-11-29T10:18:40.542Z'
+date: '2026-11-29T10:20:36.865Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:36.259Z'
@@ -82,7 +82,7 @@ The script explains each step as it goes and asks before it changes anything. It
 ## 2.2 What the script does
 1. **Finds your Jellyfin container.** If you run more than one, it asks which one to set up.
 1. **Finds your GPU.** NVIDIA, Intel or AMD, a graphics card or the graphics built into your CPU. If there's no usable GPU, it tells you why (for example a missing NVIDIA driver, or a VM without the GPU passed through) and changes nothing.
-1. **Tests what your GPU can really do.** It runs Jellyfin's own ffmpeg in a temporary container and tries each codec: which ones it can decode, which it can encode, 10-bit support, low-power encoding and HDR tone mapping. Nothing is left behind afterwards.
+1. **Tests what your GPU can really do.** It runs Jellyfin's own ffmpeg in a temporary container and tries each codec: which ones it can decode, which it can encode, 10-bit support, low-power encoding and HDR tone mapping. 
 1. **Gives Jellyfin access to the GPU.** If the container can't see the GPU yet, it shows the lines it will add to your compose file and asks first. It keeps a backup, then recreates the container. The lines come from your system, never from an example:
    - **Intel / AMD**: a `devices:` entry for `/dev/dri`, and `group_add:` with the group IDs that own your GPU's devices, each commented with the device it unlocks.
    - **NVIDIA**: `runtime: nvidia` plus `NVIDIA_VISIBLE_DEVICES=all` and `NVIDIA_DRIVER_CAPABILITIES=all` in your `environment:` list.
