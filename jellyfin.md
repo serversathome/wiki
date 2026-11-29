@@ -1,8 +1,8 @@
 ---
 title: Jellyfin
-description: A guide to deploying Jellyfin on TrueNAS as well as Docker
+description: A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic hardware transcoding
 published: true
-date: '2026-11-04T23:32:17.509Z'
+date: '2026-11-29T12:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:36.259Z'
@@ -12,7 +12,9 @@ dateCreated: '2026-01-15T15:05:36.259Z'
 
 Jellyfin enables you to collect, manage, and stream your media. Run the Jellyfin server on your system and gain access to the leading free-software entertainment system, bells and whistles included.
 
-# 1 · Deploy Jellyfin
+# :logos:docker-icon: 1 · Deploy Jellyfin
+Everyone starts with the same basic deployment, with no GPU settings. Once Jellyfin is running, the script in section 2 below finds your GPU and sets up hardware transcoding for you.
+
 :::block-tabs
 ::block-tab{label="Docker Compose" icon="simple-icons:docker"}
 ```yaml
@@ -20,13 +22,10 @@ services:
   jellyfin:
     container_name: jellyfin
     image: lscr.io/linuxserver/jellyfin:latest
-    runtime: nvidia
     environment:
       - PUID=568
       - PGID=568
       - TZ=America/New_York
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=all
     ports:
       - '8096:8096'
     restart: unless-stopped
@@ -34,8 +33,9 @@ services:
       - /mnt/tank/configs/jellyfin:/config
       - /mnt/tank/media:/media
 ```
+
 > [!NOTE]
-> Note this stack enables nVidia GPUs. If you don't need this, remove all the lines with `nvidia` in them.
+> Don't add any GPU lines yourself (`runtime: nvidia`, `devices:`, `group_add:`). The transcoding script reads your system and adds exactly what your GPU needs.
 
 ### Permissions & Folder Structure
 - **PUID / PGID**: Ensure you use a user/group with the correct permissions for accessing media folders. TrueNAS SCALE defaults to 568:568 for apps.
@@ -49,7 +49,7 @@ services:
 ::block-steps
 1. Under **Storage Configuration**, set **Jellyfin Config Storage** and **Jellyfin Cache Storage** to **Type: Host Path** and select the correct paths as described in the [Folder-Structure](/Folder-Structure) guide.
 1. Under **Additional Storage**, click **Add**, set **Type: Host Path**, set the **Mount Path** to **/media** and select your `media` directory.
-1. Scroll to **Resources Configuration** and select your GPU under **GPU Configuration**. If you do not see one, make sure to select the checkbox in **Apps → Configuration → Settings → Install NVIDIA Drivers**.
+1. If you have a GPU, scroll to **Resources Configuration** and select it under **GPU Configuration**. TrueNAS manages this app's settings, so this is the one GPU step you do by hand. If you have an NVIDIA GPU and don't see it, select the checkbox in **Apps → Configuration → Settings → Install NVIDIA Drivers** first.
 ::
 
 > [!TIP]
@@ -62,9 +62,64 @@ services:
 
 :::
 
-# 2 · Jellyfin Configuration
+# :mdi:expansion-card: 2 · Hardware Transcoding
+Transcoding converts a video on the fly when a device can't play the original, for example a 4K HEVC movie on an older TV, or lower quality when streaming away from home. Your CPU can do this, but a GPU does it much faster and with far less power. Even the graphics built into most Intel CPUs (Quick Sync) handle several streams at once.
 
-## 2.1 Setup Media Libraries
+Every GPU supports a different set of codecs, which makes Jellyfin's transcoding page hard to fill in by hand. The `jellyfin-hw-transcoding.sh` script works it out for you.
+
+## 2.1 Run the script
+Once Jellyfin has started at least once, open a shell on the machine that runs Docker (the TrueNAS shell, or SSH into your server) and run:
+
+```bash
+sudo su -c "wget -O jellyfin-hw-transcoding.sh https://raw.githubusercontent.com/serversathome/ServersatHome/refs/heads/main/jellyfin-hw-transcoding.sh && bash jellyfin-hw-transcoding.sh"
+```
+
+The script explains each step as it goes and asks before it changes anything. It takes a couple of minutes.
+
+> [!TIP]
+> When it finishes, play a video and pick a lower quality (for example 720p) in the player. **Dashboard → Activity**, or **Playback Info** in the player, should show the video transcoding with hardware acceleration.
+
+## 2.2 What the script does
+1. **Finds your Jellyfin container.** If you run more than one, it asks which one to set up.
+1. **Finds your GPU.** NVIDIA, Intel or AMD, a graphics card or the graphics built into your CPU. If there's no usable GPU, it tells you why (for example a missing NVIDIA driver, or a VM without the GPU passed through) and changes nothing.
+1. **Tests what your GPU can really do.** It runs Jellyfin's own ffmpeg in a temporary container and tries each codec: which ones it can decode, which it can encode, 10-bit support, low-power encoding and HDR tone mapping. Nothing is left behind afterwards.
+1. **Gives Jellyfin access to the GPU.** If the container can't see the GPU yet, it shows the lines it will add to your compose file and asks first. It keeps a backup, then recreates the container. The lines come from your system, never from an example:
+   - **Intel / AMD**: a `devices:` entry for `/dev/dri`, and `group_add:` with the group IDs that own your GPU's devices, each commented with the device it unlocks.
+   - **NVIDIA**: `runtime: nvidia` plus `NVIDIA_VISIBLE_DEVICES=all` and `NVIDIA_DRIVER_CAPABILITIES=all` in your `environment:` list.
+1. **Checks from inside the container** that Jellyfin can really use the GPU.
+1. **Sets up Dashboard → Playback → Transcoding.** It shows your current settings next to the new ones and asks first. Then it stops Jellyfin for a few seconds, saves the settings, and starts it again. Your other settings stay as they are, and a backup of the old settings is kept.
+
+You don't need a Jellyfin login or API key, and the script is safe to run again any time, for example after changing your GPU.
+
+## 2.3 Where it works
+| System | Notes |
+| --- | --- |
+| TrueNAS SCALE | Works with a Docker Compose / Dockge stack or the TrueNAS app. For the TrueNAS app, select the GPU in the app settings first (see the TrueNAS tab above). |
+| Ubuntu / Debian | Any Linux machine running Jellyfin in Docker. |
+| Proxmox VM | Pass the GPU through to the VM first (**Hardware → Add → PCI Device**), then run the script inside the VM. |
+| Proxmox LXC | Pass `/dev/dri` into the LXC first (**Resources → Add → Device Passthrough**), then run the script inside the LXC. |
+
+> [!WARNING] NVIDIA GPUs
+> The NVIDIA driver and container toolkit must be installed before you run the script. On TrueNAS, select the checkbox in **Apps → Configuration → Settings → Install NVIDIA Drivers**. Elsewhere, install the NVIDIA driver and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+
+> [!NOTE] Started your container with Portainer or docker run?
+> The script can't edit those, so it prints the exact lines to add instead. Add them, recreate the container, and run the script again to finish.
+
+## 2.4 Full HDR tone mapping on Intel
+Tone mapping makes HDR movies look right on normal (SDR) screens. Without it they look washed out. Intel GPUs can tone map HDR10 through their driver, but HLG and Dolby Vision need Intel's OpenCL runtime. The linuxserver image leaves it out and offers it as an add-on (a "mod").
+
+If the script finds an Intel GPU without OpenCL, it ends with a tip showing the exact line to add to your compose file:
+
+```yaml
+    environment:
+      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
+```
+
+Recreate the container and run the script again. It finds OpenCL and turns on full tone mapping.
+
+# 3 · Jellyfin Configuration
+
+## 3.1 Setup Media Libraries
 
 ::block-steps
 1. Click **\+ New Library**
@@ -74,15 +129,15 @@ services:
 1. Do the same thing for your second library for TV Shows.
 ::
 
-## 2.2 Watching Content
+## 3.2 Watching Content
 
 To watch content on a device in your house on your home network, download the Jellyfin App from wherever your device gets apps from. When you start the Jellyfin app, manually add a server. Type in the IP Address of your server (for me it would look like `http://192.168.1.215`) and use the default port of `8096`. Once its connected you should see the sign-in screen with your name on it. If not, use the manual login and type the username and password you set up earlier.
 
-# :logos:youtube-icon: 3 · Video
+# :logos:youtube-icon: 4 · Video
 ::block-youtube{url="https://youtu.be/VNhsR2lpntc"}
 ::
 
-# 4 · Using NPM
+# 5 · Using NPM
 If you are using [Nginx Proxy Manager](/nginx) to route your traffic use these settings to be sure you're not caching media:
 
 ![screenshot_from_2025-03-28_07-39-15.png](/screenshot-from-2025-03-28-07-39-15.png)
@@ -96,124 +151,7 @@ If you are using [Nginx Proxy Manager](/nginx) to route your traffic use these s
 | Forward Port | port media server is running on | 
 | expandable box | `add_header Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate"; add_header Pragma "no-cache"; add_header Expires "0";` | 
 
-# 5 · Using an Intel iGPU
-
-> [!WARNING]
-> This section is under development and may not work for you
-
-::block-steps
-1. Deploy Jellyfin using the above Docker Compose file, removing the lines with `nvidia` in them
-1. In the TrueNAS shell, run the command `cd /dev/dri && ls -l`. You should see a line at the bottom that looks like:
-   ```bash
-   crw-rw---- 1 root render 226, 128 Apr 15 14:44 renderD128
-   ```
-3. To find the ID of the `render` group, run the command `getent group render | cut -d: -f3`. In my case the output was `107`.
-1. Now, add these lines into the Docker Compose file, using your values from above:
-   ```yaml
-   group_add:
-     - "107"
-   devices:
-     - /dev/dri/:/dev/dri/
-   ```
-5. My final Docker Compose looks like:
-   ```yaml
-   services:
-     jellyfin:
-       container_name: jellyfin
-       image: lscr.io/linuxserver/jellyfin:latest
-       environment:
-         - PUID=568
-         - PGID=568
-         - TZ=America/New_York
-       ports:
-         - "8096:8096"
-       restart: unless-stopped
-       group_add:
-         - "107"  # Access to /dev/dri/renderD128
-         - "44"   # Access to /dev/dri/card0
-       devices:
-         - /dev/dri/:/dev/dri/
-       volumes:
-         - /mnt/tank/configs/jellyfin:/config
-         - /mnt/tank/media:/media
-   ```
-6. If done correctly, you should see these two lines in your logs:
-   ```bash
-   **** creating video group videol7cu with id 107 ****
-   **** adding /dev/dri/renderD128 to video group videol7cu with id 107 ****
-   **** adding /dev/dri/card0 to video group video with id 44 ****
-   ```
-7. Navigate to **Settings → Dashboard → Playback → Transcoding**
-1. Change **Hardware Acceleration** to `Intel QuickSync (QSV)`
-1. For the **QSV Device** add `/dev/dri/renderD128` if that was the output from Step 2
-1. Follow the steps below to use AI to assist you in selecting the appropriate codecs for your iGPU
-1. Remember to hit **Save** at the bottom when you're done
-::
-
-# 6 · Transcoding settings
-Many people ask how to setup the transcoding section of Jellyfin for their specific GPU. I usually tell them "it depends" because each GPU has different capabilities. However, I will tell you a great way to answer this for your individual GPU is ChatGPT. To do this, take a screenshot of the transcode page and ask: `"if i have <insert_GPU> which of these should i select for hardware decoding and tone mapping?"`
-
-![screenshot_from_2025-04-08_18-43-41.png](/screenshot-from-2025-04-08-18-43-41.png)
-
-
-ChatGPT can read the image and tell me which boxes to check and what my Tone Mapping settings should be.
-
-As an example, here was the response:
-
-> With an NVIDIA Quadro P2000 GPU, you can enable several hardware decoding options thanks to its support for NVDEC (NVIDIA Video Decoder). The P2000 supports hardware decoding for a wide variety of codecs, so here's what you should ideally enable in Jellyfin based on your screenshot:
-> ✅ Safe to Enable with P2000:
-> 
-> H264 ✅ (already enabled)
-> 
-> HEVC ✅ (Main/8-bit only; 10-bit HEVC decoding is supported via partial acceleration)
-> 
-> MPEG2 ✅
-> 
-> MPEG4 ✅
-> 
-> VC1 ✅ (already enabled)
-> 
-> VP8 ✅
-> 
-> VP9 ✅ (8-bit; 10-bit is partially supported)
-> 
-> HEVC 10bit ✅ (Partial decoding support—still useful)
-> 
-> VP9 10bit ✅ (already enabled; partial support)
-> 
-> ❌ Not Supported or Questionable on P2000:
-> 
-> AV1 ❌ (AV1 is not supported on P2000)
-> 
-> HEVC RExt 8/10bit ❌ (Refers to extended profiles—unsupported)
-> 
-> HEVC RExt 12bit ❌
-> 
-> Recommended settings for you:
-> 
-> ✅ Enable: H264, HEVC, MPEG2, MPEG4, VC1, VP8, VP9, HEVC 10bit, VP9 10bit
-> 
-> ❌ Disable or leave unchecked: AV1, HEVC RExt 8/10bit, HEVC RExt 12bit
-> 
-> Bonus Tips:
-> 
-> Enhanced NVDEC Decoder ✅ (keep this enabled — improves decoding on newer drivers)
-> 
-> Enable Hardware Encoding ✅ (already enabled — the P2000 supports NVENC)
-> 
-> For encoding, H264 is your best option. You can enable HEVC encoding if you want smaller file sizes and are okay with slightly slower performance.
-> 
-> ✅ Recommended Tone Mapping Settings for P2000:
-> 
-> Enable Tone Mapping: ✅ Yes (only if you're playing HDR content on SDR displays).
-> 
-> Tone Mapping Algorithm: BT.2390 (recommended default — a perceptually better curve for HDR→SDR conversion).
-> 
-> Tone Mapping Mode: Auto (you can try RGB if you notice washed-out colors or blown highlights).
-> 
-> Tone Mapping Range: Auto (keeps the same color range as input; usually best unless you know you're targeting limited-range SDR).
-
-# :logos:youtube-icon: 7 · Plug-ins
+# :logos:youtube-icon: 6 · Plug-ins
 
 ::block-youtube{url="https://youtu.be/6oUOi8-09E8"}
 ::
