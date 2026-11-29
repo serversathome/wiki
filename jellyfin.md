@@ -1,8 +1,10 @@
 ---
 title: Jellyfin
-description: A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic hardware transcoding
+description: >-
+  A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic
+  hardware transcoding
 published: true
-date: '2026-11-29T12:00:00.000Z'
+date: '2026-11-29T10:18:40.542Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:36.259Z'
@@ -34,8 +36,6 @@ services:
       - /mnt/tank/media:/media
 ```
 
-> [!NOTE]
-> Don't add any GPU lines yourself (`runtime: nvidia`, `devices:`, `group_add:`). The transcoding script reads your system and adds exactly what your GPU needs.
 
 ### Permissions & Folder Structure
 - **PUID / PGID**: Ensure you use a user/group with the correct permissions for accessing media folders. TrueNAS SCALE defaults to 568:568 for apps.
