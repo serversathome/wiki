@@ -86,7 +86,7 @@ The script explains each step as it goes and asks before it changes anything. It
 1. **Gives Jellyfin access to the GPU.** If the container can't see the GPU yet, it shows the lines it will add to your compose file and asks first. It keeps a backup, then recreates the container. The lines come from your system, never from an example:
    - **Intel / AMD**: a `devices:` entry for `/dev/dri`, and `group_add:` with the group IDs that own your GPU's devices, each commented with the device it unlocks.
    - **NVIDIA**: `runtime: nvidia` plus `NVIDIA_VISIBLE_DEVICES=all` and `NVIDIA_DRIVER_CAPABILITIES=all` in your `environment:` list.
-   - **Intel with the linuxserver image**: the OpenCL add-on for full HDR tone mapping (see [2.4](#24-full-hdr-tone-mapping-on-intel) below).
+   - **Intel with the linuxserver image**: the OpenCL add-on for full HDR tone mapping (see 2.4 below).
 1. **Checks from inside the container** that Jellyfin can really use the GPU.
 1. **Sets up Dashboard → Playback → Transcoding.** It shows your current settings next to the new ones and asks first. Then it stops Jellyfin for a few seconds, saves the settings, and starts it again. Your other settings stay as they are, and a backup of the old settings is kept.
 
