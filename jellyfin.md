@@ -4,7 +4,7 @@ description: >-
   A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic
   hardware transcoding
 published: true
-date: '2026-11-29T10:20:36.865Z'
+date: '2026-11-29T10:24:17.851Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:36.259Z'
@@ -141,7 +141,7 @@ To watch content on a device in your house on your home network, download the Je
 ::block-youtube{url="https://youtu.be/VNhsR2lpntc"}
 ::
 
-# 5 · Using NPM
+# :simple-icons:nginxproxymanager: 5 · Using NPM
 If you are using [Nginx Proxy Manager](/nginx) to route your traffic use these settings to be sure you're not caching media:
 
 ![screenshot_from_2025-03-28_07-39-15.png](/screenshot-from-2025-03-28-07-39-15.png)
