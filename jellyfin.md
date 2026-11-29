@@ -86,6 +86,7 @@ The script explains each step as it goes and asks before it changes anything. It
 1. **Gives Jellyfin access to the GPU.** If the container can't see the GPU yet, it shows the lines it will add to your compose file and asks first. It keeps a backup, then recreates the container. The lines come from your system, never from an example:
    - **Intel / AMD**: a `devices:` entry for `/dev/dri`, and `group_add:` with the group IDs that own your GPU's devices, each commented with the device it unlocks.
    - **NVIDIA**: `runtime: nvidia` plus `NVIDIA_VISIBLE_DEVICES=all` and `NVIDIA_DRIVER_CAPABILITIES=all` in your `environment:` list.
+   - **Intel with the linuxserver image**: the OpenCL add-on for full HDR tone mapping (see [2.4](#24-full-hdr-tone-mapping-on-intel) below).
 1. **Checks from inside the container** that Jellyfin can really use the GPU.
 1. **Sets up Dashboard → Playback → Transcoding.** It shows your current settings next to the new ones and asks first. Then it stops Jellyfin for a few seconds, saves the settings, and starts it again. Your other settings stay as they are, and a backup of the old settings is kept.
 
@@ -108,14 +109,17 @@ You don't need a Jellyfin login or API key, and the script is safe to run again 
 ## 2.4 Full HDR tone mapping on Intel
 Tone mapping makes HDR movies look right on normal (SDR) screens. Without it they look washed out. Intel GPUs can tone map HDR10 through their driver, but HLG and Dolby Vision need Intel's OpenCL runtime. The linuxserver image leaves it out and offers it as an add-on (a "mod").
 
-If the script finds an Intel GPU without OpenCL, it ends with a tip showing the exact line to add to your compose file:
+The script adds it for you: if it finds an Intel GPU and the linuxserver image without OpenCL, it adds this line to your compose file along with the GPU lines (or on its own, if Jellyfin already has the GPU):
 
 ```yaml
     environment:
       - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
 ```
 
-Recreate the container and run the script again. It finds OpenCL and turns on full tone mapping.
+The add-on installs when the container starts, so that first start takes a minute longer. The script waits for it, checks OpenCL works, and turns on full tone mapping. If you already use `DOCKER_MODS`, it adds the add-on to the end of your existing value, separated by `|`.
+
+> [!NOTE]
+> You can say no to the add-on and keep the rest of the setup. If the script can't edit your compose file (Portainer, `docker run`), it shows the line to add by hand at the end.
 
 # 3 · Jellyfin Configuration
 
