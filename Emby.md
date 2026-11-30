@@ -99,9 +99,10 @@ The script explains each step as it goes and asks before it changes anything.
    - **Hardware encoding**: on.
    - **Hardware accelerated tone mapping**: on, so HDR videos look right on normal screens.
 
-   Your other settings stay as they are, and a backup of the old settings is kept.
+   Emby 4.10 and later keep these settings in their database (`data/library.db` in Emby's config folder), so that's where the script changes them; older versions use `config/encoding.xml`. Your other settings stay as they are, and a backup is kept next to the database (or file).
 
-The script also checks that Emby can save its transcoding settings. If the settings file belongs to the wrong user (for example root), changes you make on Emby's Transcoding page look saved but are lost when Emby restarts. The script spots this and offers to fix the file's owner.
+> [!NOTE] An old encoding.xml on Emby 4.10+
+> Since Emby 4.10, `config/encoding.xml` is a leftover from before the upgrade and Emby no longer reads it, so it may not match what the Transcoding page shows. That's expected. Change settings on the Transcoding page (or with the script), not in that file.
 
 You don't need an Emby login or API key, and the script is safe to run again any time, for example after changing your GPU.
 
