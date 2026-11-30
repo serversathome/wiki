@@ -443,11 +443,6 @@ The apps that replace the subscriptions: notes, files, passwords, money, home an
   url: "/hi-events"
   icon: "img:/_files/hi-events.png"
   color: lime
-- title: "OpenVPM"
-  description: "Open-source veterinary practice management"
-  url: "/openvpm"
-  icon: "img:/_files/openvpm.png"
-  color: lime
 ```
 ::
 
