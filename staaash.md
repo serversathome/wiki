@@ -2,7 +2,7 @@
 title: Staaash
 description: A guide to deploying Staaash
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:32:25.268Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
