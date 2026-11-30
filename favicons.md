@@ -2,7 +2,7 @@
 title: Favicons
 description: A guide to deploying Favicons
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:29:04.445Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
@@ -14,8 +14,6 @@ dateCreated: '2026-11-30T12:00:00.000Z'
 
 It tries the site owner's BIMI mail logo first, then the site's own icons and manifests, and traces bitmaps into smooth vectors so even a 32 px `favicon.ico` scales to any size. It can draw ready-made badges (rounded square or iOS-style superellipse) that follow the viewer's theme, serve monochrome masks you tint with CSS, and optionally serve icons of self-hosted apps by name from catalogs like selfh.st, Simple Icons and Dashboard Icons. That makes it a great icon source for dashboards like Homepage and Glance. Every image is decoded in a throw-away sandbox with no files, network or exec, and the whole thing runs in about 50 MB of RAM from a 9 MB image.
 
-- **GitHub:** [peleda-app/favicons](https://github.com/peleda-app/favicons)
-- **Docs:** [favicons.page/docs](https://favicons.page/docs/)
 
 # :logos:docker-icon: 1 · Deploy Favicons
 
