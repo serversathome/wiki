@@ -89,7 +89,7 @@ The script explains each step as it goes and asks before it changes anything.
 ## 2.2 What the script does
 1. **Finds your Emby container.** It works with both the official `emby/embyserver` image and `linuxserver/emby`. If you run more than one, it asks which one to set up.
 1. **Finds your GPU.** NVIDIA, Intel or AMD, a graphics card or the graphics built into your CPU. If there's no usable GPU, it tells you why (for example a missing NVIDIA driver, or a VM without the GPU passed through) and changes nothing.
-1. **Leaves the codecs to Emby.** Emby tests your GPU itself every time it starts and picks the best codecs, so there's nothing for the script to measure.
+1. **Leaves the codecs to Emby.** Emby tests your GPU itself every time it starts and turns on every hardware codec it finds, in its own default order, so there's nothing for the script to measure.
 1. **Gives Emby access to the GPU.** If the container can't use the GPU yet, it shows the lines it will add to your compose file and asks first. It keeps a backup, then recreates the container. The lines come from your system, never from an example:
    - **Intel / AMD, linuxserver image**: a `devices:` entry for `/dev/dri`, and `group_add:` with the group IDs that own your GPU's devices, each commented with the device it unlocks.
    - **Intel / AMD, official image**: the same `devices:` entry, with the group IDs added to the image's `GIDLIST` variable instead (that image runs Emby with the groups listed there). If you already give them through `group_add:`, nothing is added.
@@ -103,6 +103,8 @@ The script explains each step as it goes and asks before it changes anything.
 
 > [!NOTE] An old encoding.xml on Emby 4.10+
 > Since Emby 4.10, `config/encoding.xml` is a leftover from before the upgrade and Emby no longer reads it, so it may not match what the Transcoding page shows. That's expected. Change settings on the Transcoding page (or with the script), not in that file.
+
+At the end, the script reads the hardware detection log Emby writes every time it starts (`logs/hardware_detection-*.txt` in Emby's config folder) and shows what Emby found: the hardware codecs for each type (for example Intel QuickSync and VAAPI), which of them can tone map HDR in the GPU driver, whether OpenCL tone mapping works, and whether Emby started with the settings the script saved. If Emby found no way to tone map HDR, it warns you, because HDR videos would then look washed out on normal screens. That report shows what's possible. To see what Emby actually used for a video, play it at a lower quality and check its transcoding details in Emby's dashboard.
 
 You don't need an Emby login or API key, and the script is safe to run again any time, for example after changing your GPU.
 
