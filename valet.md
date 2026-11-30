@@ -2,7 +2,7 @@
 title: Valet
 description: A guide to deploying Valet
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:28:08.439Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
