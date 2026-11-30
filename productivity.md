@@ -147,6 +147,11 @@ The apps that replace the subscriptions: notes, files, passwords, money, home an
   description: "Zero-knowledge encrypted file storage"
   url: "/agamspace"
   color: lime
+- title: "Staaash"
+  description: "Self-hosted drive with sharing and sync"
+  url: "/staaash"
+  icon: "img:/_files/staaash.png"
+  color: lime
 ```
 ::
 
@@ -241,6 +246,11 @@ The apps that replace the subscriptions: notes, files, passwords, money, home an
 - title: "Invoice Builder"
   description: "Offline-first invoicing and quoting"
   url: "/invoicebuilder"
+  color: lime
+- title: "Inkvoice"
+  description: "Invoices, quotes and online payments"
+  url: "/inkvoice"
+  icon: "img:/_files/inkvoice.png"
   color: lime
 ```
 ::
@@ -346,6 +356,11 @@ The apps that replace the subscriptions: notes, files, passwords, money, home an
   url: "/torqvoice"
   icon: "img:/_files/torqvoice.png"
   color: lime
+- title: "OdoDash"
+  description: "Fuel, expenses and maintenance for your fleet"
+  url: "/ododash"
+  icon: "img:/_files/ododash.png"
+  color: lime
 ```
 ::
 
@@ -427,6 +442,11 @@ The apps that replace the subscriptions: notes, files, passwords, money, home an
   description: "Ticketing and event management, an Eventbrite alternative"
   url: "/hi-events"
   icon: "img:/_files/hi-events.png"
+  color: lime
+- title: "OpenVPM"
+  description: "Open-source veterinary practice management"
+  url: "/openvpm"
+  icon: "img:/_files/openvpm.png"
   color: lime
 ```
 ::

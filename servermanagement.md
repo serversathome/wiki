@@ -72,6 +72,16 @@ The boxes themselves: storage, virtualization, dashboards, monitoring and backup
   url: "/webmin"
   icon: "img:/_files/webmin.png"
   color: amber
+- title: "Valet"
+  description: "AI-native homepage for your homelab"
+  url: "/valet"
+  icon: "img:/_files/valet.png"
+  color: amber
+- title: "Favicons"
+  description: "Any site's icon as a theme-aware SVG"
+  url: "/favicons"
+  icon: "img:/_files/favicons.png"
+  color: amber
 ```
 ::
 
@@ -120,6 +130,16 @@ The boxes themselves: storage, virtualization, dashboards, monitoring and backup
 - title: "Linux Update Dashboard"
   description: "Package updates across many servers over SSH"
   url: "/linuxupdatedash"
+  color: amber
+- title: "Bield"
+  description: "Tailnet dashboard, terminal and Docker control"
+  url: "/bield"
+  icon: "img:/_files/bield.png"
+  color: amber
+- title: "Overlook"
+  description: "Your whole homelab on one read-only page"
+  url: "/overlook"
+  icon: "img:/_files/overlook.png"
   color: amber
 ```
 ::
