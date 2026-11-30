@@ -2,7 +2,7 @@
 title: Inkvoice
 description: A guide to deploying Inkvoice
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:32:52.403Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
