@@ -2,7 +2,7 @@
 title: Bield
 description: A guide to deploying Bield
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:26:28.388Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
