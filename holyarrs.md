@@ -2,7 +2,7 @@
 title: HolyArrs
 description: A guide to deploying HolyArrs
 published: true
-date: '2026-11-30T12:00:00.000Z'
+date: '2026-11-30T17:31:46.047Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
