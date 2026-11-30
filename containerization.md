@@ -62,6 +62,11 @@ Running containers, keeping them updated and knowing what they are doing.
   description: "Build, convert and schedule compose deployments"
   url: "/dockdploy"
   color: cyan
+- title: "Bield"
+  description: "Tailnet dashboard, terminal and Docker control"
+  url: "/bield"
+  icon: "img:/_files/bield.png"
+  color: cyan
 ```
 ::
 
@@ -81,6 +86,11 @@ Running containers, keeping them updated and knowing what they are doing.
 - title: "Container Census"
   description: "Historical inventory of every container you run"
   url: "/containercensus"
+  color: cyan
+- title: "Overlook"
+  description: "Your whole homelab on one read-only page"
+  url: "/overlook"
+  icon: "img:/_files/overlook.png"
   color: cyan
 ```
 ::
