@@ -2,7 +2,7 @@
 title: Racknerd VPS
 description: A guide to deploying a Racknerd VPS
 published: true
-date: '2026-11-20T20:30:00.000Z'
+date: '2026-11-30T10:58:05.969Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:49.041Z'
@@ -38,7 +38,6 @@ RackNerd is a global provider of Infrastructure as a Service (IaaS) solutions, o
    ```
    ::
 
-   All plans include a 1Gbps port, 1 IPv4 address, full root access, the new ctrl control panel and a free Clientexec license. See the full list on the [Black Friday page](https://racknerd.com/BlackFriday/).
 
 1. Set a **Server Label**
 1. Optionally add additional CPU/RAM
@@ -100,6 +99,4 @@ you would be able to access port 8080 from the public IP. This bypasses our fire
 
 A good way to make docker containers on the VPS accessible is with a reverse proxy like [Cloudflare Tunnels](/CloudflareTunnels) or [Nginx Proxy Manager](/nginx). When using this reverse proxy, you have to refer to the container by its hostname and not its port since the typical ` - ports:` block will be commented out of docker container running on the VPS. 
 
-The entry in the reverse proxy will look like `http://container_name:8080`. This also means the reverse proxy and all containers need to share the same docker network, which they will not by default. You must create a docker network and add all containers to it so their hostnames can be used. 
-
-
+The entry in the reverse proxy will look like `http://container_name:8080`. This also means the reverse proxy and all containers need to share the same docker network, which they will not by default. You must create a docker network and add all containers to it so their hostnames can be used.
