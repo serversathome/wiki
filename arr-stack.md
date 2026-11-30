@@ -87,6 +87,11 @@ The acquisition pipeline: indexers, download clients, the *arr apps and everythi
   url: "/sportarr"
   icon: "img:/_files/sportarr.png"
   color: teal
+- title: "HolyArrs"
+  description: "One app replacing the whole *arr stack"
+  url: "/holyarrs"
+  icon: "img:/_files/holyarrs.png"
+  color: teal
 ```
 ::
 

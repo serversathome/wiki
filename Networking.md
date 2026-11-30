@@ -59,6 +59,11 @@ Getting traffic in, out and around your homelab safely.
   description: "Expose containers as native Tailscale services"
   url: "/docktail"
   color: blue
+- title: "Bield"
+  description: "Tailnet dashboard, terminal and Docker control"
+  url: "/bield"
+  icon: "img:/_files/bield.png"
+  color: blue
 ```
 ::
 
