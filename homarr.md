@@ -2,7 +2,7 @@
 title: Homarr
 description: A guide to deploying Homarr
 published: true
-date: '2026-11-04T23:31:56.153Z'
+date: '2026-12-03T21:00:10.551Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:10.051Z'
@@ -201,4 +201,7 @@ External AI clients can use the same tools through the MCP endpoint at `/api/mcp
 | Hold <kbd>Shift</kbd> over a widget | Advanced widget view |
 | <kbd>Esc</kbd> while dragging | Put the item back where it was |
 
+# :logos:youtube-icon: 3 · Video
+::block-youtube{url="https://youtu.be/t7pnoHxd654"}
+::
 
