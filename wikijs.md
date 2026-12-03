@@ -2,7 +2,7 @@
 title: Wiki.js
 description: A guide to installing Wiki.js 3 in docker via compose
 published: true
-date: '2026-11-07T19:37:37.967Z'
+date: '2026-12-03T20:42:02.495Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:09:35.215Z'
@@ -179,5 +179,5 @@ Navigation menus in 3.x can be different for each folder, and the icons come fro
 
 
 
-::block-youtube{url=""}
+::block-youtube{url="https://youtu.be/Bdn5kbNmGa8"}
 ::
