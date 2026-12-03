@@ -2,7 +2,7 @@
 title: NextDNS
 description: A guide to configuring NextDNS
 published: true
-date: '2026-11-04T23:31:26.336Z'
+date: '2026-12-03T21:01:47.617Z'
 tags: []
 editor: markdown
 dateCreated: '2026-09-02T09:57:01.133Z'
@@ -193,5 +193,5 @@ Where you cannot get tamper-proof, aim for tamper-evident. With per-device ident
 
 
 # :logos:youtube-icon: 6 · Video
-::block-youtube{url="https://youtu.be/u7h4IXgHGYc"}
+::block-youtube{url="https://youtu.be/esZJz8so4f0"}
 ::
