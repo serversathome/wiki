@@ -2,7 +2,7 @@
 title: OpnForm
 description: A guide to deploying OpnForm
 published: true
-date: '2026-11-04T23:31:33.948Z'
+date: '2026-12-03T21:01:07.275Z'
 tags: []
 editor: markdown
 dateCreated: '2026-09-28T16:23:10.223Z'
@@ -369,3 +369,8 @@ OpnForm has a built-in MCP server. Once it is on, Claude, ChatGPT, Cursor and ot
 ## 2.5 Captcha
 
 Public forms are a spam target. OpnForm supports hCaptcha and reCAPTCHA. Add the site key to the client (`NUXT_PUBLIC_H_CAPTCHA_SITE_KEY`) and both keys to the API (`H_CAPTCHA_SITE_KEY`, `H_CAPTCHA_SECRET_KEY`), then enable captcha per form in the form settings.
+
+# :logos:youtube-icon: 3 · Video
+::block-youtube{url="https://youtu.be/FXEUZCuTI-0"}
+::
+
