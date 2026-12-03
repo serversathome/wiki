@@ -4,7 +4,7 @@ description: >-
   A guide to deploying Jellyfin on TrueNAS as well as Docker, with automatic
   hardware transcoding
 published: true
-date: '2026-11-29T10:24:17.851Z'
+date: '2026-12-03T20:41:26.225Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:36.259Z'
@@ -120,6 +120,10 @@ The add-on installs when the container starts, so that first start takes a minut
 
 > [!NOTE]
 > You can say no to the add-on and keep the rest of the setup. If the script can't edit your compose file (Portainer, `docker run`), it shows the line to add by hand at the end.
+
+## 2.5 Script Video
+::block-youtube{url="https://youtu.be/OuQwl-dIbq0"}
+::
 
 # 3 · Jellyfin Configuration
 
