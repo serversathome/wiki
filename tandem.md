@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-08T18:00:00.000Z'
+date: '2026-12-08T16:05:38.526Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -25,10 +25,7 @@ Things Tandem shows that the native interfaces do not:
 - **SMART tests and results** for every disk on one page
 - **A file browser** for TrueNAS, with dataset and folder creation and permissions
 
-![](/_files/tandem-depends.png =100%x)
 
-> [!CAUTION] Tandem has no login
-> Anyone who can open the page can do whatever its API keys can do. Keep it on your LAN or VPN, or put it behind something that adds a login such as Cloudflare Access, Authentik or Pangolin. Never forward a port to it.
 
 # :logos:docker-icon: 1 · Deploy Tandem
 ```yaml
@@ -106,7 +103,6 @@ TrueNAS only reports its catalog apps over the API. To also see and control plai
 ## 2.5 Terminals and the script library
 With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, and Tandem opens the Proxmox shell and types the command for you.
 
-![](/_files/tandem-scripts.png =100%x)
 
 > [!CAUTION]
 > Shell access with no login means a root terminal for anyone who can reach the page. Only turn it on where you trust everyone on the network.
@@ -114,7 +110,6 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 ## 2.6 Datasets and permissions
 The **Datasets** page shows datasets and ordinary folders in the same tree. Creating a dataset always asks you for a preset (Generic, SMB, Apps, Multiprotocol) and who owns it, so you never end up with a dataset nobody can write to. A new folder simply inherits from its parent.
 
-![](/_files/tandem-datasets.png =100%x)
 
 ## 2.7 Themes
 Open the theme picker in the top bar to switch between Glass, UniFi, GNOME, macOS, XP, Terminal, Nord and High contrast, each in light and dark.
