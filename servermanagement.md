@@ -43,6 +43,11 @@ The boxes themselves: storage, virtualization, dashboards, monitoring and backup
 ## Dashboards
 ::block-links-grid
 ```yaml
+- title: "Tandem"
+  description: "One friendly UI for Proxmox and TrueNAS"
+  url: "/tandem"
+  icon: "img:/_files/tandem.png"
+  color: amber
 - title: "Homarr"
   description: "Drag-and-drop homelab dashboard"
   url: "/homarr"
