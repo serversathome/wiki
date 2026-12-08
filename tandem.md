@@ -101,7 +101,7 @@ TrueNAS only reports its catalog apps over the API. To also see and control plai
 ```
 
 > [!WARNING]
-> The Docker socket is root level access to the host, and this is the one case where Tandem has to run as root instead of `568:568`. Tandem only uses a fixed list of operations (list, start, stop, restart, logs), but only mount it if you want the feature.
+> The Docker socket is root level access to the host, and this is the one case where Tandem has to run as root instead of `568:568`. Tandem only uses a fixed list of operations (list, details, logs, stats, start, stop, restart and remove), but only mount it if you want the feature.
 
 ## 2.5 Terminals and the script library
 With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, and Tandem opens the Proxmox shell and types the command for you.
