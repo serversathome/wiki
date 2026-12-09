@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-08T16:06:37.811Z'
+date: '2026-12-09T15:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
