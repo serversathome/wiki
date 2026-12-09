@@ -164,7 +164,7 @@ Updates work for both kinds:
 - **Compose stacks**: right click a container and choose **Update images**. Tandem runs the stack's own compose file on the server to pull newer images and recreate what changed
 
 ## 2.9 Files
-The file browser on **Files** can download a file and upload into the folder you are looking at.
+The file browser on **Files** can download a file, download a whole folder as one zip (right click the folder and choose **Download as a zip**), and upload into the folder you are looking at.
 
 - An uploaded file takes the owner of the folder it lands in
 - If a file of that name is already there, Tandem asks first: **Replace**, **Keep both** or skip it
