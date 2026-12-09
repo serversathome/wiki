@@ -166,8 +166,10 @@ Updates work for both kinds:
 ## 2.9 Files
 The file browser on **Files** can download a file, download a whole folder as one zip (right click the folder and choose **Download as a zip**), and upload into the folder you are looking at.
 
-- An uploaded file takes the owner of the folder it lands in
+- **Upload a folder** sends a folder from your computer with everything in it. Its folders are made as ordinary folders, not datasets
+- Uploaded files and folders take the owner of the folder they land in, and its permissions
 - If a file of that name is already there, Tandem asks first: **Replace**, **Keep both** or skip it
+- If a folder of that name is already there, Tandem asks first: **Keep both**, **Add what is missing** or **Add and replace**
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
 ## 2.10 Terminals and the script library
