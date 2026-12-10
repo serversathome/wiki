@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-09T22:00:00.000Z'
+date: '2026-12-10T18:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -21,6 +21,8 @@ Things Tandem does that the native interfaces do not:
 - **Every server in one place**, with one merged list of VMs and containers, pools and disks, and alerts
 - **Copy, move or back up a dataset** to another pool or another TrueNAS from one form
 - **Update every server in one click**, TrueNAS and Proxmox, one after the other
+- **Proxmox Backup Server, optional**: see whether your backups are verified, cleaned up and running out of room, and run or re-time those jobs
+- **One search bar** across the top that finds a machine, dataset, app, share or scheduled task on any server
 - **Move a VM or container to another Proxmox server**
 - **The Proxmox community script library** built in, with one click deploys in a browser terminal
 - **How the systems depend on each other**, such as Proxmox guests whose disks live on a TrueNAS share
@@ -95,7 +97,30 @@ services:
 > [!NOTE]
 > For disk health and Docker containers, the key's user must be `root` or have passwordless sudo: **Credentials** > **Users** > edit the user > **Allow all sudo commands with no password**.
 
-## 2.3 Several servers
+## 2.3 Add a Proxmox Backup Server (optional)
+If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells you that a backup exists. The backup server knows whether it can still be read back.
+
+1. In the backup server's web page go to **Configuration** > **Access Control**
+1. On the **API Token** tab click **Add**. User `root@pam`, Token name `tandem`. Copy the **Secret**: it is shown once
+1. On the **Permissions** tab click **Add** > **API Token Permission**. Path `/`, API Token `root@pam!tandem`, Role **Datastore Admin**, leave **Propagate** ticked
+1. Add a second permission the same way with Role **Audit**, so Tandem can see everything the backup server does and not only what Tandem started
+1. In Tandem open **Servers**, click **Add backup server**, enter the address (for example `https://192.168.1.30:8007`), the Token ID and the Secret
+1. Click **Test connection**, then **Add server**
+
+> [!WARNING]
+> Do not skip the Permissions step. A new token has no permissions, and the backup server then shows it empty lists instead of an error. Tandem refuses to add a token like that and tells you what is missing.
+
+A **Backup server** group appears in the sidebar:
+
+- **Overview**: space used, how much deduplication saves, when the datastore will be full, and how many backups have been verified
+- **Backups**: every machine's backups and whether they read back. Verify one now, or protect one so pruning never removes it
+- **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one
+- **Activity**: what the backup server has been doing, with logs
+
+> [!NOTE]
+> Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
+
+## 2.4 Several servers
 Add as many servers as you have. With two or more of a kind, the sidebar shows a button for each: pick **All**, one server, or any few.
 
 ![](/_files/tandem-allservers.png =100%x)
@@ -103,10 +128,10 @@ Add as many servers as you have. With two or more of a kind, the sidebar shows a
 - **VMs and containers**, **Pools & disks** and **Alerts** become one merged list with a Server column
 - Most other pages show each server's own page one under the other
 - Pages that only make sense for one server ask which one first
-- **Health & updates** lists pending updates on every server, what a TrueNAS restart would pause, and what has no backup
-- Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to find a machine, dataset, app or share on any server
+- **Health & updates** starts with what needs attention on any server (storage that is unavailable, failed backups, unhealthy pools), then lists pending updates, what a TrueNAS restart would pause, and what has no backup
+- Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump to the search bar at the top and find a machine, dataset, app, share or scheduled task on any server
 
-## 2.4 Copy, move and back up datasets
+## 2.5 Copy, move and back up datasets
 1. On **Datasets & snapshots**, right click a dataset
 1. Choose **Copy to another pool or server**, **Move to another pool or server** or **Back up on a schedule**
 1. Pick where it goes: another pool on the same server, or another TrueNAS. For a backup also pick how often and how long to keep versions
@@ -119,12 +144,12 @@ Add as many servers as you have. With two or more of a kind, the sidebar shows a
 
 A dataset that already has a backup gets **Change its backup** in the same menu. That opens every setting of the replication task, each with an explanation, and saves only what you change. The same editor is behind the **Change** button on **Data protection**.
 
-## 2.5 Snapshots, scrubs and the safety report
+## 2.6 Snapshots, scrubs and the safety report
 - **Snapshot on a schedule**: right click a dataset, or use **New snapshot schedule** on **Data protection**. Existing schedules can be changed the same way
 - **Scrubs**: add, change or remove a pool's scrub schedule on **Data protection**
 - **Health & updates** lists every dataset with no snapshot schedule or no second copy. Each row has **Add snapshots** and **Back up** buttons
 
-## 2.6 Update every server
+## 2.7 Update every server
 **Health & updates** shows what each server has waiting, and whether a Proxmox server still needs a restart for a new kernel.
 
 1. Click **Update all TrueNAS** or **Update all Proxmox**, or **Update** on one row
@@ -134,7 +159,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 > [!NOTE]
 > Updating Proxmox needs shell access (section 2.1). Before a TrueNAS update Tandem checks the pools and saves a copy of the configuration.
 
-## 2.7 Move a VM or container to another Proxmox server
+## 2.8 Move a VM or container to another Proxmox server
 1. On **Virtual machines & containers**, right click a machine and choose **Move to another node**
 1. Pick the other node or server, the storage for its disks, its network and its ID there
 1. Click **Move it**
@@ -142,7 +167,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 > [!WARNING]
 > Between two separate Proxmox servers this uses a Proxmox feature that is still marked experimental. A container cannot move between ZFS storage and other kinds of storage; Tandem only offers storage that works.
 
-## 2.8 Apps and Docker containers on TrueNAS
+## 2.9 Apps and Docker containers on TrueNAS
 TrueNAS only reports its catalog apps over the API. Tandem also shows plain Docker containers and compose stacks:
 
 - **On other TrueNAS servers** it reads them through that server's own shell. Nothing to install
@@ -163,7 +188,7 @@ Updates work for both kinds:
 - **Catalog apps**: click **Update available** on an app, or **Update all**
 - **Compose stacks**: right click a container and choose **Update images**. Tandem runs the stack's own compose file on the server to pull newer images and recreate what changed
 
-## 2.9 Files
+## 2.10 Files
 The file browser on **Files** can download a file, download a whole folder as one zip (right click the folder and choose **Download as a zip**), and upload into the folder you are looking at.
 
 - **Upload a folder** sends a folder from your computer with everything in it. Its folders are made as ordinary folders, not datasets
@@ -172,7 +197,7 @@ The file browser on **Files** can download a file, download a whole folder as on
 - If a folder of that name is already there, Tandem asks first: **Keep both**, **Add what is missing** or **Add and replace**
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
-## 2.10 Terminals and the script library
+## 2.11 Terminals and the script library
 With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first.
 
 ![](/_files/tandem-scripts.png =100%x)
@@ -180,7 +205,7 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 > [!CAUTION]
 > Shell access with no login means a root terminal for anyone who can reach the page. Only turn it on where you trust everyone on the network.
 
-## 2.11 Settings
+## 2.12 Settings
 
 | Variable | What it does |
 |----------|--------------|
@@ -193,5 +218,5 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
 
-## 2.12 Themes
+## 2.13 Themes
 Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, Luna, Terminal, Nord and High contrast, each in light and dark. The same panel has a switch to hide the built-in explanations once you know your way around.
