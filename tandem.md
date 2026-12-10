@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-10T18:00:00.000Z'
+date: '2026-12-10T16:04:49.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -78,8 +78,8 @@ services:
 1. Optional: enter the server's **root password** to set up shell access (see the note below)
 1. Click **Test connection**, then **Add server**
 
-> [!NOTE]
-> A Proxmox cluster is added once, by the address of any node.
+> [!NOTE] Proxmox clusters
+> Add a cluster once, by the address of any one node. The API token is cluster-wide, so one token is enough. Tandem then shows every node and every machine on them, and refuses a second node of the same cluster so nothing is listed twice. If the node you typed goes offline, Tandem carries on through another node, says so on **Health & updates**, and goes back when it returns.
 
 > [!TIP] Shell access
 > Proxmox API tokens cannot open a shell or install updates. Give Tandem the root password once and it installs its own SSH key on that server, then forgets the password. After that the host shell and the script library need no sign in, and Tandem can update the server for you. Skipped it? The **Servers** page has **Set up shell access** for each Proxmox server, and Tandem offers it wherever it would help.
@@ -135,7 +135,7 @@ Add as many servers as you have. With two or more of a kind, the sidebar shows a
 - **VMs and containers**, **Pools & disks** and **Alerts** become one merged list with a Server column
 - Most other pages show each server's own page one under the other
 - Pages that only make sense for one server ask which one first
-- **Health & updates** starts with what needs attention on any server (storage that is unavailable, failed backups, unhealthy pools), then lists pending updates, what a TrueNAS restart would pause, and what has no backup
+- **Health & updates** starts with what needs attention on any server (storage that is unavailable, failed backups, unhealthy pools, a cluster node that is offline or a cluster without quorum), then lists pending updates, what a TrueNAS restart would pause, and what has no backup
 - Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump to the search bar at the top and find a machine, dataset, app, share or scheduled task on any server
 
 ## 2.5 Copy, move and back up datasets
@@ -162,6 +162,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 1. Click **Update all TrueNAS** or **Update all Proxmox**, or **Update** on one row
 1. For TrueNAS, choose whether virtual machines that depend on it are shut down first or left to pause
 1. Tandem updates the servers one at a time and waits for each to come back before the next. The TrueNAS that Tandem itself runs on goes last
+1. A Proxmox cluster is updated node by node, so the other nodes keep the cluster going
 
 > [!NOTE]
 > Updating Proxmox needs shell access (section 2.1). Before a TrueNAS update Tandem checks the pools and saves a copy of the configuration.
@@ -172,7 +173,10 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 1. Click **Move it**
 
 > [!WARNING]
-> Between two separate Proxmox servers this uses a Proxmox feature that is still marked experimental. A container cannot move between ZFS storage and other kinds of storage; Tandem only offers storage that works.
+> Between two separate Proxmox servers this uses a Proxmox feature that is still marked experimental.
+
+> [!NOTE] Which storage is offered
+> A running virtual machine can move to any storage. A stopped one can only go from ZFS to ZFS, or from non-ZFS to non-ZFS: start it first to move it anywhere. A container moving inside a cluster cannot arrive on ZFS from another kind of storage, and between separate servers it must stay on the same kind. Tandem only offers storage that works and says why.
 
 ## 2.9 Apps and Docker containers on TrueNAS
 TrueNAS only reports its catalog apps over the API. Tandem also shows plain Docker containers and compose stacks:
@@ -205,7 +209,7 @@ The file browser on **Files** can download a file, download a whole folder as on
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
 ## 2.11 Terminals and the script library
-With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first.
+With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first. In a cluster, shell access set up once covers every node.
 
 ![](/_files/tandem-scripts.png =100%x)
 
