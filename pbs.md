@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-12-10T10:05:00.793Z'
+date: '2026-12-10T10:09:24.729Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -47,14 +47,13 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
     ```
 1. Create the container: **Virtualization → Containers → Add**
     - **Name**: `pbs`
-    - **Image**: browse catalog → **debian / trixie / amd64 / default**
     - **Save**
     - Under **Filesystem Devices**, click **Add → Filesystem** and fill in:
 
-        | Field | Value |
-        | --- | --- |
-        | `Host Directory Source` | `/mnt/<pool>/pbs` (the host path) |
-        | `Target` | `/backup` (the path inside the container) |
+      | Field | Value |
+      | --- | --- |
+      | `Host Directory Source` | `/mnt/<pool>/pbs` (the host path) |
+      | `Target` | `/backup` (the path inside the container) |
 
     - **Start** the container
 1. Click your container → **Shell**, and paste this whole block at once:
