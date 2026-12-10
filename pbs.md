@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-11-04T23:31:38.083Z'
+date: '2026-12-10T14:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -12,7 +12,7 @@ dateCreated: '2026-01-15T15:07:02.183Z'
 
 **Proxmox Backup Server (PBS)** is an enterprise backup solution for VMs, containers, and physical hosts. It uses incremental, fully deduplicated backups to dramatically reduce network load and save storage space, and it adds strong encryption and integrity checks so you can feel safe backing up to targets you don't fully trust.
 
-Using PBS is almost always better than backing up Proxmox VMs directly to a TrueNAS NFS share. Instead of saving full VM images every run, PBS stores data in chunks and only uploads blocks that changed — which means faster backups, smaller storage footprint, and easy daily scheduling even across many similar VMs. On top of that, PBS gives you things NFS backups simply don't have: built-in encryption, automatic verification to detect corruption, flexible retention policies (daily / weekly / monthly), and fast disk-level and file-level restores directly from the Proxmox UI. You can still put the backing storage on TrueNAS — you just get a lot more on top.
+Using PBS is almost always better than backing up Proxmox VMs directly to a TrueNAS NFS share. Instead of saving full VM images every run, PBS stores data in chunks and only uploads blocks that changed, which means faster backups, smaller storage footprint, and easy daily scheduling even across many similar VMs. On top of that, PBS gives you things NFS backups simply don't have: built-in encryption, automatic verification to detect corruption, flexible retention policies (daily / weekly / monthly), and fast disk-level and file-level restores directly from the Proxmox UI. You can still put the backing storage on TrueNAS. You just get a lot more on top.
 
 # 1 · Install PBS
 :::block-tabs
@@ -20,7 +20,7 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
 
 ::block-steps
 1. Download the latest ISO from the [official Proxmox download page](https://www.proxmox.com/en/downloads/proxmox-backup-server/iso).
-1. Install it. PBS uses very little — on my machine I give it 1 CPU thread, 2 GB of memory, and a 10 GB hard drive.
+1. Install it. PBS uses very little. On my machine I give it 1 CPU thread, 2 GB of memory, and a 10 GB hard drive.
 1. Boot into the web UI at `https://{IP}:8007`, log in as **root** with the password you set during install.
 1. On TrueNAS, create a dataset for PBS backups with generic permissions, then change the permissions to user:group `backup:backup` with mode `770`:
 ![screenshot_from_2025-06-12_23-28-32.png](/screenshot-from-2025-06-12-23-28-32.png)
@@ -40,7 +40,7 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
 1. **First time only**: go to **Virtualization → Containers → Global Configuration** and set:
     - **Preferred Pool** = the pool you want container rootfs on
     - **Bridge** = the bridge your LAN is on (e.g. `br1`). If you don't have one yet, make one in **Network → Interfaces** first.
-1. Create the dataset for PBS backups: **Datasets → Add Dataset**, parent = your pool, name = `pbs`, preset = **Generic**, save. Leave the default permissions — the next step fixes them.
+1. Create the dataset for PBS backups: **Datasets → Add Dataset**, parent = your pool, name = `pbs`, preset = **Generic**, save. Leave the default permissions. The next step fixes them.
 1. Open **System Settings → Shell** and run (sub in your pool):
     ```bash
     sudo chown 2147000035:2147000035 /mnt/<pool>/pbs && sudo chmod 770 /mnt/<pool>/pbs
@@ -81,6 +81,13 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
     ```
 1. Browse to the PBS URL and log in as **root** with the password you just set.
 ::
+
+> [!WARNING] Upgrading from TrueNAS 25 (Incus)
+> TrueNAS 26 and 27 move an existing Incus container to the new container system, and the container's users get new IDs on the host. A datastore that was owned by `backup` (ID 34) can no longer be opened: Proxmox VE shows the PBS storage as unavailable with `unable to open chunk store at "/backup/.chunks" - Permission denied`. Give the whole datastore to the new ID from the TrueNAS shell:
+> ```bash
+> sudo chown -R 2147000035:2147000035 /mnt/<pool>/pbs
+> ```
+> This only changes the owner, but it visits every chunk, so on a large datastore on hard drives it can take an hour or more. PBS works again as soon as it finishes.
 
 ::
 
