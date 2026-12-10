@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-12-10T10:04:41.399Z'
+date: '2026-12-10T10:05:00.793Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -34,7 +34,7 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
 
 ::
 
-::block-tab{label="TrueNAS 26 LXC" icon="simple-icons:linuxcontainers"}
+::block-tab{label="TrueNAS 27 LXC" icon="simple-icons:linuxcontainers"}
 
 ::block-steps
 1. **First time only**: go to **Virtualization → Containers → Global Configuration** and set:
