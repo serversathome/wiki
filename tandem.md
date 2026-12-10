@@ -117,6 +117,13 @@ A **Backup server** group appears in the sidebar:
 - **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one
 - **Activity**: what the backup server has been doing, with logs
 
+With more than one backup server the group gets the same **All** / one / some picker as Proxmox and TrueNAS.
+
+Two more things appear elsewhere once a backup server is in use:
+
+- **Get files back from a backup**: on a machine's **Backups** tab under Proxmox, a backup stored on the backup server has a **Get files** button. Go through its folders and download a file, or a folder as a zip, without restoring the whole machine
+- **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem install them, set up shell access for it on the **Servers** page (the root password once, as for Proxmox)
+
 > [!NOTE]
 > Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
 
