@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-10T16:25:21.000Z'
+date: '2026-12-10T16:35:10.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -122,6 +122,8 @@ A **Backup server** card appears on the **Overview**, between Proxmox and TrueNA
 - **Backups**: every machine's backups and whether they read back. Verify one now, or protect one so pruning never removes it
 - **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one
 - **Activity**: what the backup server has been doing, with logs
+
+![](/_files/tandem-pbs.png =100%x)
 
 With more than one backup server the group gets the same **All** / one / some picker as Proxmox and TrueNAS.
 
