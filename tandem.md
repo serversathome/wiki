@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-10T16:04:49.000Z'
+date: '2026-12-10T16:25:21.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -84,6 +84,9 @@ services:
 > [!TIP] Shell access
 > Proxmox API tokens cannot open a shell or install updates. Give Tandem the root password once and it installs its own SSH key on that server, then forgets the password. After that the host shell and the script library need no sign in, and Tandem can update the server for you. Skipped it? The **Servers** page has **Set up shell access** for each Proxmox server, and Tandem offers it wherever it would help.
 
+> [!NOTE] If the server refuses the root password
+> A server installed by hand on Debian, or inside a container, often refuses root passwords over SSH. In the same window click **Show me the line**: Tandem makes its key first and gives you one line to paste into that server's own shell (in Proxmox: the node, then **Shell**). It answers `Tandem key added`. Click **I pasted it, check now** and shell access is set up. Nothing about how the server accepts logins changes.
+
 ## 2.2 Add a TrueNAS server
 1. In the TrueNAS UI click the user icon in the top right and choose **My API Keys**
 1. Click **Add**, name it `tandem` and click **Save**. Copy the key
@@ -96,6 +99,9 @@ services:
 
 > [!NOTE]
 > For disk health and Docker containers, the key's user must be `root` or have passwordless sudo: **Credentials** > **Users** > edit the user > **Allow all sudo commands with no password**.
+
+> [!NOTE] Virtual machines and containers on TrueNAS
+> The **Virtual machines & containers** page under TrueNAS shows live processor and memory use, the address and the disk use of each container. TrueNAS does not report these itself, so Tandem reads them through the server's shell, which needs the same `root` or passwordless sudo as above. Each row has a **⋮** button with everything you can do to that machine; right clicking the row opens the same list.
 
 ## 2.3 Add a Proxmox Backup Server (optional)
 If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells you that a backup exists. The backup server knows whether it can still be read back.
@@ -110,7 +116,7 @@ If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells y
 > [!WARNING]
 > Do not skip the Permissions step. A new token has no permissions, and the backup server then shows it empty lists instead of an error. Tandem refuses to add a token like that and tells you what is missing.
 
-A **Backup server** group appears in the sidebar:
+A **Backup server** card appears on the **Overview**, between Proxmox and TrueNAS, with space used, how much of the newest backups has been checked, and the latest backups. A **Backup server** group also appears in the sidebar:
 
 - **Overview**: space used, how much deduplication saves, when the datastore will be full, and how many backups have been verified
 - **Backups**: every machine's backups and whether they read back. Verify one now, or protect one so pruning never removes it
@@ -122,7 +128,7 @@ With more than one backup server the group gets the same **All** / one / some pi
 Two more things appear elsewhere once a backup server is in use:
 
 - **Get files back from a backup**: on a machine's **Backups** tab under Proxmox, a backup stored on the backup server has a **Get files** button. Go through its folders and download a file, or a folder as a zip, without restoring the whole machine
-- **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem install them, set up shell access for it on the **Servers** page (the root password once, as for Proxmox)
+- **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem install them, set up shell access for it on the **Servers** page (the root password once, as for Proxmox, or the one line to paste described in section 2.1)
 
 > [!NOTE]
 > Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
