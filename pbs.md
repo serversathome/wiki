@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-12-10T10:09:24.729Z'
+date: '2026-12-10T10:12:47.692Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -124,14 +124,14 @@ You'll want a dedicated non-root PBS user for Proxmox VE to authenticate with.
 1. Click **Add** and select **Proxmox Backup Server**.
 1. Fill in the fields:
 
-| Field | Value |
-| --- | --- |
-| ID | Any name you choose |
-| Server | The IP of the PBS server (no port number needed) |
-| Username | The user you created (example: `user@pbs`) |
-| Password | The password you chose |
-| Datastore | The name of the datastore you picked on PBS |
-| Fingerprint | Go to the PBS Dashboard and click the blue **Show Fingerprint** button at the top |
+   | Field | Value |
+   | --- | --- |
+   | ID | Any name you choose |
+   | Server | The IP of the PBS server (no port number needed) |
+   | Username | The user you created (example: `user@pbs`) |
+   | Password | The password you chose |
+   | Datastore | The name of the datastore you picked on PBS |
+   | Fingerprint | Go to the PBS Dashboard and click the blue **Show Fingerprint** button at the top |
 ::
 
 # :logos:cloudflare-icon: 6 · Connecting With Cloudflare Tunnels
