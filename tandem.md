@@ -103,6 +103,7 @@ If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells y
 1. In the backup server's web page go to **Configuration** > **Access Control**
 1. On the **API Token** tab click **Add**. User `root@pam`, Token name `tandem`. Copy the **Secret**: it is shown once
 1. On the **Permissions** tab click **Add** > **API Token Permission**. Path `/`, API Token `root@pam!tandem`, Role **Datastore Admin**, leave **Propagate** ticked
+1. Add a second permission the same way with Role **Audit**, so Tandem can see everything the backup server does and not only what Tandem started
 1. In Tandem open **Servers**, click **Add backup server**, enter the address (for example `https://192.168.1.30:8007`), the Token ID and the Secret
 1. Click **Test connection**, then **Add server**
 
@@ -117,7 +118,7 @@ A **Backup server** group appears in the sidebar:
 - **Activity**: what the backup server has been doing, with logs
 
 > [!NOTE]
-> Tandem never deletes a backup or a datastore. The role **Audit** also works if you only want to look.
+> Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
 
 ## 2.4 Several servers
 Add as many servers as you have. With two or more of a kind, the sidebar shows a button for each: pick **All**, one server, or any few.
