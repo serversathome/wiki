@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-10T16:35:10.000Z'
+date: '2026-12-11T14:18:21.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -30,6 +30,7 @@ Things Tandem does that the native interfaces do not:
 - **A report of what has no safety net**: datasets with no snapshot schedule or no second copy, fixed from the same page
 - **Both kinds of TrueNAS apps**: catalog apps and plain Docker containers and compose stacks, on every TrueNAS
 - **SMART tests and every disk attribute** in plain words
+- **Notifications through Apprise** to ntfy, Gotify, Discord, Telegram, email and 100+ more, for the problems and updates you choose
 
 ![](/_files/tandem-depends.png =100%x)
 
@@ -224,7 +225,42 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 > [!CAUTION]
 > Shell access with no login means a root terminal for anyone who can reach the page. Only turn it on where you trust everyone on the network.
 
-## 2.12 Settings
+## 2.12 Notifications
+Tandem can tell you when something needs you, on your phone, in chat or by email, even with Tandem closed. It sends through [Apprise](https://github.com/caronc/apprise), which is built into the image and speaks to more than 100 services.
+
+![](/_files/tandem-notify.png =100%x)
+
+1. Open **Notifications** in the sidebar
+1. Under **Where to send**, give the destination a name and paste its Apprise URL, then click **Add destination**. Apprise checks the address before it is saved
+1. Click **Test** on the new row and check the message arrives
+1. Under **What to send**, tick the notifications you want. Changes are saved straight away
+
+| Service | Apprise URL |
+|---------|-------------|
+| ntfy | `ntfys://ntfy.sh/my-secret-topic` |
+| Gotify | `gotifys://gotify.example.com/AppToken` |
+| Discord | `discord://WebhookID/WebhookToken` |
+| Telegram | `tgram://BotToken/ChatID` |
+| Email | `mailtos://user:app-password@gmail.com` |
+| Pushover | `pover://UserKey@AppToken` |
+| Home Assistant | `hassios://ha.example.com/LongLivedToken` |
+
+What you can choose:
+
+- **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), and a disk that looks like it is failing
+- **Also tell me when a problem clears**: a short message when each of those goes away
+- **Updates**: an update run finishes or fails, updates are waiting (off by default), and a new version of Tandem is out
+
+> [!NOTE]
+> Tandem checks for problems every 5 minutes, disk health every 6 hours and waiting updates every 12 hours. Each problem is sent once when it appears, not on every check. Problems that already exist when you first set up notifications are not sent, only new ones.
+
+> [!TIP]
+> Disk health needs the TrueNAS API key's user to be `root` or to have passwordless sudo, the same as the disk health page (section 2.2).
+
+> [!WARNING]
+> An Apprise URL usually contains a password or token. Tandem keeps it in `notify.json` in its data folder and never shows it again in full, so protect that folder like the rest of it.
+
+## 2.13 Settings
 
 | Variable | What it does |
 |----------|--------------|
@@ -237,5 +273,5 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
 
-## 2.13 Themes
+## 2.14 Themes
 Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, Luna, Terminal, Nord and High contrast, each in light and dark. The same panel has a switch to hide the built-in explanations once you know your way around.
