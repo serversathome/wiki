@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-11T14:18:21.000Z'
+date: '2026-12-12T16:31:31.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -29,7 +29,8 @@ Things Tandem does that the native interfaces do not:
 - **Datasets and plain folders in one tree**, and a file browser for TrueNAS with download and upload
 - **A report of what has no safety net**: datasets with no snapshot schedule or no second copy, fixed from the same page
 - **Both kinds of TrueNAS apps**: catalog apps and plain Docker containers and compose stacks, on every TrueNAS
-- **SMART tests and every disk attribute** in plain words
+- **Disk health on every server**: TrueNAS, Proxmox and the backup server, with SMART tests and every disk attribute in plain words
+- **Scheduled tasks (cron jobs) on every server**, and a warning when one keeps failing
 - **Notifications through Apprise** to ntfy, Gotify, Discord, Telegram, email and 100+ more, for the problems and updates you choose
 
 ![](/_files/tandem-depends.png =100%x)
@@ -117,12 +118,13 @@ If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells y
 > [!WARNING]
 > Do not skip the Permissions step. A new token has no permissions, and the backup server then shows it empty lists instead of an error. Tandem refuses to add a token like that and tells you what is missing.
 
-A **Backup server** card appears on the **Overview**, between Proxmox and TrueNAS, with space used, how much of the newest backups has been checked, and the latest backups. A **Backup server** group also appears in the sidebar:
+A **Backup server** card appears on the **Overview**, between Proxmox and TrueNAS, with space used, how much of the newest backups has been checked, and the latest backups. A **Backup server** group also appears in the sidebar, laid out like the Proxmox and TrueNAS groups:
 
-- **Overview**: space used, how much deduplication saves, when the datastore will be full, and how many backups have been verified
 - **Backups**: every machine's backups and whether they read back. Verify one now, or protect one so pruning never removes it
 - **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one
 - **Activity**: what the backup server has been doing, with logs
+- **Scheduled tasks**: the cron jobs on its host (section 2.11)
+- **Host & updates**: the same page as for Proxmox and TrueNAS (processor, memory, charts, updates, disks, services), plus its datastores: space used, how much deduplication saves, when it will be full, and how many backups have been verified
 
 ![](/_files/tandem-pbs.png =100%x)
 
@@ -131,7 +133,7 @@ With more than one backup server the group gets the same **All** / one / some pi
 Two more things appear elsewhere once a backup server is in use:
 
 - **Get files back from a backup**: on a machine's **Backups** tab under Proxmox, a backup stored on the backup server has a **Get files** button. Go through its folders and download a file, or a folder as a zip, without restoring the whole machine
-- **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem install them, set up shell access for it on the **Servers** page (the root password once, as for Proxmox, or the one line to paste described in section 2.1)
+- **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem check for and install them, and restart its services, set up shell access for it on the **Servers** page (the root password once, as for Proxmox, or the one line to paste described in section 2.1). Its API token is not allowed to do those itself
 
 > [!NOTE]
 > Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
@@ -162,7 +164,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 
 ## 2.6 Snapshots, scrubs and the safety report
 - **Snapshot on a schedule**: right click a dataset, or use **New snapshot schedule** on **Data protection**. Existing schedules can be changed the same way
-- **Scrubs**: add, change or remove a pool's scrub schedule on **Data protection**
+- **Scrubs**: add, change or remove a pool's scrub schedule on **Data protection**. Right click one to **Scrub now**
 - **Health & updates** lists every dataset with no snapshot schedule or no second copy. Each row has **Add snapshots** and **Back up** buttons
 
 ## 2.7 Update every server
@@ -217,7 +219,17 @@ The file browser on **Files** can download a file, download a whole folder as on
 - If a folder of that name is already there, Tandem asks first: **Keep both**, **Add what is missing** or **Add and replace**
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
-## 2.11 Terminals and the script library
+## 2.11 Disks and scheduled tasks on every server
+Every server's **Host & updates** page has the same sections, so TrueNAS, Proxmox and the backup server look alike.
+
+- **Disks**: each drive with its health (SMART), temperature, age and, for SSDs, how much of its life is used. A drive that needs watching or is failing is highlighted, sorted to the top, and listed under **Needs attention** on **Health & updates** and the **Overview**. Click one for its full report
+- **Self-tests**: right click a disk for **Run short test** or **Run long test**. On Proxmox and the backup server this needs shell access (section 2.1), which also brings the self-test history. Without it, Proxmox's own report is shown
+- **Scheduled tasks**: each server has a **Scheduled tasks** tab. On TrueNAS these are its own cron jobs. On Proxmox and the backup server Tandem reads them over shell access: root's crontab, `/etc/crontab` and `/etc/cron.d`. Tasks in root's crontab and the ones you make in Tandem can be changed, switched off and deleted (Tandem keeps a copy of the crontab first). Files that come from installed packages are shown and can be run, but are left alone
+
+> [!NOTE]
+> TrueNAS raises no alert when a scheduled task fails, it only records a failed job. Tandem notices, lists it under **Needs attention**, and can send a notification (section 2.13). Failed cloud syncs, replications and rsync tasks already raise TrueNAS alerts, so they show up there.
+
+## 2.12 Terminals and the script library
 With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first. In a cluster, shell access set up once covers every node.
 
 ![](/_files/tandem-scripts.png =100%x)
@@ -225,7 +237,7 @@ With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in a
 > [!CAUTION]
 > Shell access with no login means a root terminal for anyone who can reach the page. Only turn it on where you trust everyone on the network.
 
-## 2.12 Notifications
+## 2.13 Notifications
 Tandem can tell you when something needs you, on your phone, in chat or by email, even with Tandem closed. It sends through [Apprise](https://github.com/caronc/apprise), which is built into the image and speaks to more than 100 services.
 
 ![](/_files/tandem-notify.png =100%x)
@@ -247,7 +259,7 @@ Tandem can tell you when something needs you, on your phone, in chat or by email
 
 What you can choose:
 
-- **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), and a disk that looks like it is failing
+- **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, a TrueNAS scheduled task that fails, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), and a disk on TrueNAS or a Proxmox host that looks like it is failing
 - **Also tell me when a problem clears**: a short message when each of those goes away
 - **Updates**: an update run finishes or fails, updates are waiting (off by default), and a new version of Tandem is out
 
@@ -260,7 +272,7 @@ What you can choose:
 > [!WARNING]
 > An Apprise URL usually contains a password or token. Tandem keeps it in `notify.json` in its data folder and never shows it again in full, so protect that folder like the rest of it.
 
-## 2.13 Settings
+## 2.14 Settings
 
 | Variable | What it does |
 |----------|--------------|
@@ -273,5 +285,5 @@ What you can choose:
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
 
-## 2.14 Themes
+## 2.15 Themes
 Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, Luna, Terminal, Nord and High contrast, each in light and dark. The same panel has a switch to hide the built-in explanations once you know your way around.
