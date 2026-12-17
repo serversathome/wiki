@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-12T16:31:31.000Z'
+date: '2026-12-17T21:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -22,6 +22,7 @@ Things Tandem does that the native interfaces do not:
 - **Copy, move or back up a dataset** to another pool or another TrueNAS from one form
 - **Update every server in one click**, TrueNAS and Proxmox, one after the other
 - **Proxmox Backup Server, optional**: see whether your backups are verified, cleaned up and running out of room, and run or re-time those jobs
+- **Restore a whole machine, even one you deleted**, and clean out the backups that deleted machines leave behind
 - **One search bar** across the top that finds a machine, dataset, app, share or scheduled task on any server
 - **Move a VM or container to another Proxmox server**
 - **The Proxmox community script library** built in, with one click deploys in a browser terminal
@@ -32,6 +33,7 @@ Things Tandem does that the native interfaces do not:
 - **Disk health on every server**: TrueNAS, Proxmox and the backup server, with SMART tests and every disk attribute in plain words
 - **Scheduled tasks (cron jobs) on every server**, and a warning when one keeps failing
 - **Notifications through Apprise** to ntfy, Gotify, Discord, Telegram, email and 100+ more, for the problems and updates you choose
+- **Install it as an app** on your phone or desktop, with its own icon and window
 
 ![](/_files/tandem-depends.png =100%x)
 
@@ -120,8 +122,8 @@ If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells y
 
 A **Backup server** card appears on the **Overview**, between Proxmox and TrueNAS, with space used, how much of the newest backups has been checked, and the latest backups. A **Backup server** group also appears in the sidebar, laid out like the Proxmox and TrueNAS groups:
 
-- **Backups**: every machine's backups and whether they read back. Verify one now, or protect one so pruning never removes it
-- **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one
+- **Backups**: every machine's backups and whether they read back. Verify one now, protect one so pruning never removes it, or restore it to Proxmox. Right click a machine or a backup, or use its **⋮** button. At the bottom, **Left behind** lists machines that no longer exist on Proxmox but still have backups (see below)
+- **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one. The **Daily clean-up** of backups left behind is set here too
 - **Activity**: what the backup server has been doing, with logs
 - **Scheduled tasks**: the cron jobs on its host (section 2.11)
 - **Host & updates**: the same page as for Proxmox and TrueNAS (processor, memory, charts, updates, disks, services), plus its datastores: space used, how much deduplication saves, when it will be full, and how many backups have been verified
@@ -132,11 +134,22 @@ With more than one backup server the group gets the same **All** / one / some pi
 
 Two more things appear elsewhere once a backup server is in use:
 
+- **Restore a machine**: see section 2.16
 - **Get files back from a backup**: on a machine's **Backups** tab under Proxmox, a backup stored on the backup server has a **Get files** button. Go through its folders and download a file, or a folder as a zip, without restoring the whole machine
 - **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem check for and install them, and restart its services, set up shell access for it on the **Servers** page (the root password once, as for Proxmox, or the one line to paste described in section 2.1). Its API token is not allowed to do those itself
 
+### Backups left behind
+When you delete a VM or container on Proxmox, its backups stay on the backup server forever: pruning always keeps the last few of every machine. **Backups** > **Left behind** lists these machines, with why (gone from Proxmox, or its ID is now used by another machine), how many backups, and when the last one was taken. Each row can be restored to Proxmox or removed.
+
+1. To remove one by hand, click **Remove** and type the machine's ID to confirm
+1. To have Tandem do it, open **Jobs**, switch on **Daily clean-up** and set how many days a machine must have been gone. It runs every day at 8:00 PM in your own time zone, and switching it on first lists exactly what it would remove
+1. The space comes back at the datastore's next clean-up (garbage collection)
+
+> [!WARNING] Removed backups cannot be restored
+> Protect a backup of any deleted machine you might still want back: Tandem never removes a machine with a protected backup. It only judges datastores that a Proxmox server added to Tandem backs up to, decides nothing while any Proxmox server does not answer, and the daily clean-up never touches an ID that another machine now uses. These are the only backups Tandem ever deletes.
+
 > [!NOTE]
-> Tandem never deletes a backup or a datastore. The role **Audit** alone also works if you only want to look.
+> The role **Audit** alone also works if you only want to look.
 
 ## 2.4 Several servers
 Add as many servers as you have. With two or more of a kind, the sidebar shows a button for each: pick **All**, one server, or any few.
@@ -145,8 +158,9 @@ Add as many servers as you have. With two or more of a kind, the sidebar shows a
 
 - **VMs and containers**, **Pools & disks** and **Alerts** become one merged list with a Server column
 - Most other pages show each server's own page one under the other
-- Pages that only make sense for one server ask which one first
+- Pages about one machine (**Host & updates**, and TrueNAS **Network** and **Services**) show a chip for each server at the top: choose one to switch. They open on the one you looked at last
 - **Health & updates** starts with what needs attention on any server (storage that is unavailable, failed backups, unhealthy pools, a cluster node that is offline or a cluster without quorum), then lists pending updates, what a TrueNAS restart would pause, and what has no backup
+- The arrow beside **Proxmox**, **TrueNAS** or **Backup server** in the sidebar folds that part of the menu away. Your browser remembers it
 - Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to jump to the search bar at the top and find a machine, dataset, app, share or scheduled task on any server
 
 ## 2.5 Copy, move and back up datasets
@@ -220,7 +234,7 @@ The file browser on **Files** can download a file, download a whole folder as on
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
 ## 2.11 Disks and scheduled tasks on every server
-Every server's **Host & updates** page has the same sections, so TrueNAS, Proxmox and the backup server look alike.
+Every server's **Host & updates** page has the same sections, so TrueNAS, Proxmox and the backup server look alike. The top card shows the processor (model, cores, how busy it is in plain words, uptime), memory and the system disk. On any server with ZFS, memory is split into **in use**, **ZFS cache** and **free**: Linux counts the cache as used, but ZFS gives it back the moment something needs it. On a backup server, reading the cache needs shell access (section 2.1). A backup server that runs as a container (on TrueNAS, for one) shows the memory it really uses, since it shares the host's processor and memory.
 
 - **Disks**: each drive with its health (SMART), temperature, age and, for SSDs, how much of its life is used. A drive that needs watching or is failing is highlighted, sorted to the top, and listed under **Needs attention** on **Health & updates** and the **Overview**. Click one for its full report
 - **Self-tests**: right click a disk for **Run short test** or **Run long test**. On Proxmox and the backup server this needs shell access (section 2.1), which also brings the self-test history. Without it, Proxmox's own report is shown
@@ -261,7 +275,7 @@ What you can choose:
 
 - **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, a TrueNAS scheduled task that fails, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), and a disk on TrueNAS or a Proxmox host that looks like it is failing
 - **Also tell me when a problem clears**: a short message when each of those goes away
-- **Updates**: an update run finishes or fails, updates are waiting (off by default), and a new version of Tandem is out
+- **Updates**: an update run finishes or fails, updates are waiting (off by default), a new version of Tandem is out, and the daily clean-up removed backups left behind
 
 > [!NOTE]
 > Tandem checks for problems every 5 minutes, disk health every 6 hours and waiting updates every 12 hours. Each problem is sent once when it appears, not on every check. Problems that already exist when you first set up notifications are not sent, only new ones.
@@ -282,8 +296,32 @@ What you can choose:
 | `COMMUNITY_SCRIPTS` | `false` hides the Proxmox script library |
 | `FILE_TRANSFER` | `false` removes download and upload from the file browser |
 | `DEMO_MODE` | `true` shows sample data and needs no servers |
+| `TLS_CERT`, `TLS_KEY` | Paths inside the container to a certificate (full chain) and its key, in PEM. Tandem then serves HTTPS on the same port. Needed to install it as an app on Android and desktop (section 2.17) |
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
 
 ## 2.15 Themes
 Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, Luna, Terminal, Nord and High contrast, each in light and dark. The same panel has a switch to hide the built-in explanations once you know your way around.
+
+## 2.16 Restore a machine
+Proxmox does the restoring, so a restore always makes a machine on a Proxmox node. There are three ways in:
+
+- **A machine that still exists**: open it, go to its **Backups** tab and click **Restore**. You can restore it as a new machine next to the original, or over it
+- **Any machine, deleted ones included**: **Proxmox** > **Backups** > **Restore a machine** lists every machine with backups that server can read. **No longer here** shows only the ones that are gone
+- **From the backup server**: right click a machine or one of its backups on **Backups** (or use its **⋮** button) and choose **Restore to Proxmox**. Rows under **Left behind** have a **Restore** button
+
+1. If more than one Proxmox server or node can reach the backup, choose where it goes
+1. Pick the backup (the newest is chosen for you), the ID (the one it had, if that is free) and where its disks go
+1. Leave **Give it new network addresses (MAC)** off to bring a deleted machine back as it was, so DHCP reservations and firewall rules still match. Turn it on if the original or another copy may still be running
+1. Click **Restore** and follow it under **Activity**
+
+## 2.17 Install it as an app
+Tandem can be installed like an app, with its own icon and its own window.
+
+- **iPhone and iPad**: open Tandem in Safari, tap **Share**, then **Add to Home Screen**. This works over plain HTTP too
+- **Android and desktop (Chrome, Edge)**: the browser menu offers **Install app**, but only when Tandem comes over HTTPS with a certificate your devices trust
+
+For HTTPS, either point a reverse proxy you already run (Nginx Proxy Manager, Caddy, Traefik) at Tandem and add its name to `ALLOWED_HOSTS`, or mount a certificate and key into the container and set `TLS_CERT` and `TLS_KEY` (section 2.14). A Let's Encrypt certificate made with the DNS challenge works even for a name that points at a private address.
+
+> [!CAUTION]
+> HTTPS does not add a login. Keep Tandem reachable only from your own network or VPN.
