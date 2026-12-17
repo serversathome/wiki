@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-17T21:00:00.000Z'
+date: '2026-12-17T22:30:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -48,7 +48,7 @@ services:
     container_name: tandem
     user: "568:568"
     restart: unless-stopped
-    read_only: true
+    read_only: true                # Docker: Tandem's own program files cannot be changed (it only writes to /data)
     cap_drop:
       - ALL
     security_opt:
@@ -56,8 +56,8 @@ services:
     ports:
       - 3040:8080
     environment:
-      READ_ONLY: "false"
-      ENABLE_SHELL: "false"
+      READ_ONLY: "false"           # Tandem: "true" makes it a look-only status page that refuses every change
+      ENABLE_SHELL: "false"        # Tandem: "true" allows terminals in the browser (see the caution about logins)
     volumes:
       - /mnt/tank/configs/tandem:/data
 ```
