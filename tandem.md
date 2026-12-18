@@ -342,7 +342,7 @@ For HTTPS, either point a reverse proxy you already run (Nginx Proxy Manager, Ca
 > HTTPS does not add a login. Turn on `LOGIN` (section 2.18), and keep Tandem reachable only from your own network or VPN.
 
 ## 2.18 Sign-in
-Tandem can ask everyone to sign in. It is off by default, so installs already behind a VPN or a login proxy keep working as they are.
+Tandem can ask everyone to sign in. It is off by default, so installs already behind a VPN or a login proxy keep working as they are. To see the pages first, open **demo** in the sidebar of the [live demo](https://tandem.serversatho.me): it is signed in for you.
 
 1. Set `LOGIN: "true"` in the compose file and redeploy
 1. Open Tandem within 15 minutes and create the first admin (user name and a password of at least 10 characters)
