@@ -364,7 +364,7 @@ Tandem can ask everyone to sign in. It is off by default, so installs already be
 Claude Code, Codex and any other AI agent that speaks MCP can use Tandem: look at every server, find problems, and, only if you allow it, start and stop machines, take snapshots, run backups, restart containers or install updates.
 
 1. Open **AI agents** in the sidebar and click **New token**
-1. Name it after the agent and where it runs, and tick what it may change. With nothing ticked it can only read
+1. Name it after the agent and where it runs, and tick what it may change: **Power**, **Snapshots**, **Docker** or **Updates**. With nothing ticked it can only read. The **What an agent can do** table on the same page shows which of these each tool needs
 1. Copy the token straight away (Tandem keeps only a fingerprint of it) and paste the line shown for your agent:
 
 ```bash
@@ -381,11 +381,11 @@ bearer_token_env_var = "TANDEM_TOKEN"
 
 | Permission | What the agent may do |
 |------------|-----------------------|
-| (none) | Read everything: servers, problems, machines and their settings, snapshots, backups, tasks, pools, datasets, data protection, containers and their logs, waiting updates |
-| power | Start, shut down, restart or force-stop VMs and containers |
-| snapshots | Take snapshots of machines and datasets, back up a machine now, run a replication |
-| docker | Start, stop or restart Docker containers |
-| updates | Install the waiting updates on a server (a TrueNAS restarts) |
+| (nothing ticked) | Read everything: servers, problems, machines and their settings, snapshots, backups, tasks, pools, datasets, data protection, containers and their logs, waiting updates |
+| **Power** | Start, shut down, restart or force-stop VMs and containers |
+| **Snapshots** | Take snapshots of machines and datasets, back up a machine now, run a replication |
+| **Docker** | Start, stop or restart Docker containers |
+| **Updates** | Install the waiting updates on a server (a TrueNAS restarts) |
 
 > [!NOTE]
 > Whatever you tick, an agent can never delete anything, open a terminal, add or remove servers or users, or pass its own commands through. `READ_ONLY` turns every change off. Every change an agent makes is in the container log under `agent:` and the token's name (`docker logs tandem | grep agent:`). Remove a token on the same page to lock its agent out at once.
