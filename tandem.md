@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-17T22:30:00.000Z'
+date: '2026-12-18T23:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -19,10 +19,11 @@ Try it before you install it: [tandem.serversatho.me](https://tandem.serversatho
 Things Tandem does that the native interfaces do not:
 
 - **Every server in one place**, with one merged list of VMs and containers, pools and disks, and alerts
-- **Copy, move or back up a dataset** to another pool or another TrueNAS from one form
+- **Copy, move or back up a dataset** to another pool or another TrueNAS from one form, as push or as pull so ransomware on the source cannot reach its backups
 - **Update every server in one click**, TrueNAS and Proxmox, one after the other
 - **Proxmox Backup Server, optional**: see whether your backups are verified, cleaned up and running out of room, and run or re-time those jobs
 - **Restore a whole machine, even one you deleted**, and clean out the backups that deleted machines leave behind
+- **Every Proxmox snapshot on one page**, oldest first, with an alert when one has been forgotten
 - **One search bar** across the top that finds a machine, dataset, app, share or scheduled task on any server
 - **Move a VM or container to another Proxmox server**
 - **The Proxmox community script library** built in, with one click deploys in a browser terminal
@@ -34,11 +35,13 @@ Things Tandem does that the native interfaces do not:
 - **Scheduled tasks (cron jobs) on every server**, and a warning when one keeps failing
 - **Notifications through Apprise** to ntfy, Gotify, Discord, Telegram, email and 100+ more, for the problems and updates you choose
 - **Install it as an app** on your phone or desktop, with its own icon and window
+- **AI agents**: Claude Code, Codex or any MCP client can read your servers and, only if you allow it, do a few safe things
+- **Its own sign-in when you want one**: users, admin or viewer, two-factor codes, or sign-in through Authelia or Authentik
 
 ![](/_files/tandem-depends.png =100%x)
 
-> [!CAUTION] Tandem has no login
-> Anyone who can open the page can do whatever its API keys can do, and can add or remove servers. Keep it on your LAN or VPN, or put it behind something that adds a login such as Cloudflare Access, Authentik or Pangolin. Never forward a port to it.
+> [!CAUTION] Tandem has no login unless you turn it on
+> Out of the box, anyone who can open the page can do whatever its API keys can do, and can add or remove servers. Either set `LOGIN: "true"` (section 2.18), or keep it on your LAN or VPN behind something that adds a login such as Cloudflare Access, Authentik or Pangolin. Never forward a port to it.
 
 # :logos:docker-icon: 1 · Deploy Tandem
 ```yaml
@@ -58,6 +61,7 @@ services:
     environment:
       READ_ONLY: "false"           # Tandem: "true" makes it a look-only status page that refuses every change
       ENABLE_SHELL: "false"        # Tandem: "true" allows terminals in the browser (see the caution about logins)
+      LOGIN: "false"               # Tandem: "true" makes everyone sign in (section 2.18)
     volumes:
       - /mnt/tank/configs/tandem:/data
 ```
@@ -171,6 +175,14 @@ Add as many servers as you have. With two or more of a kind, the sidebar shows a
 > [!NOTE]
 > One TrueNAS with two pools is enough for a backup. Between two servers the data travels directly with TrueNAS replication: the first time, Tandem saves an SSH key named `tandem` on each side and switches on the SSH service if it is off. A move only deletes the original after the copy has been checked.
 
+Between two servers, **Who opens the connection** decides which one logs in to the other:
+
+- **Automatic** (the default): the sending server pushes if it can reach the other one, otherwise the receiving server pulls
+- **The receiving server fetches (pull)**: the best choice for backups. The server being backed up then holds no login to the backup server, so ransomware or an intruder on it cannot reach the copies and delete them. It needs the backup server to be able to reach the source over SSH
+- **The sending server sends (push)**
+
+The last step tells you which one was set up, and **Data protection** > **Replication** shows each task's direction: *Sends to …* (push) or *Fetches from …* (pull).
+
 > [!WARNING]
 > A backup on the same pool as the original protects against mistakes, not against that pool's disks failing. Tandem warns you when you pick one.
 
@@ -180,6 +192,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 - **Snapshot on a schedule**: right click a dataset, or use **New snapshot schedule** on **Data protection**. Existing schedules can be changed the same way
 - **Scrubs**: add, change or remove a pool's scrub schedule on **Data protection**. Right click one to **Scrub now**
 - **Health & updates** lists every dataset with no snapshot schedule or no second copy. Each row has **Add snapshots** and **Back up** buttons
+- **Proxmox snapshots**: **Proxmox** > **Backups & snapshots** lists every snapshot of every VM and container under each server's backups, oldest first, with a **Delete** button. Ones older than the age set on **Notifications** are highlighted
 
 ## 2.7 Update every server
 **Health & updates** shows what each server has waiting, and whether a Proxmox server still needs a restart for a new kernel.
@@ -273,7 +286,7 @@ Tandem can tell you when something needs you, on your phone, in chat or by email
 
 What you can choose:
 
-- **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, a TrueNAS scheduled task that fails, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), and a disk on TrueNAS or a Proxmox host that looks like it is failing
+- **Problems**: a server stops answering, a Proxmox node goes offline or a cluster loses quorum, storage is unavailable or 90% full, a TrueNAS pool is degraded, new TrueNAS alerts, a TrueNAS scheduled task that fails, failed backups or backups that fail verification, other failed Proxmox tasks (off by default), a disk on TrueNAS or a Proxmox host that looks like it is failing, and a Proxmox snapshot older than the number of days you set (7 by default)
 - **Also tell me when a problem clears**: a short message when each of those goes away
 - **Updates**: an update run finishes or fails, updates are waiting (off by default), a new version of Tandem is out, and the daily clean-up removed backups left behind
 
@@ -296,6 +309,8 @@ What you can choose:
 | `COMMUNITY_SCRIPTS` | `false` hides the Proxmox script library |
 | `FILE_TRANSFER` | `false` removes download and upload from the file browser |
 | `DEMO_MODE` | `true` shows sample data and needs no servers |
+| `LOGIN` | `true` makes everyone sign in (section 2.18). Off by default |
+| `LOGIN_PROXY_HEADER`, `LOGIN_PROXY_FROM` | Sign in through your reverse proxy instead: the header with the user name, and the proxy's addresses it is trusted from (section 2.18) |
 | `TLS_CERT`, `TLS_KEY` | Paths inside the container to a certificate (full chain) and its key, in PEM. Tandem then serves HTTPS on the same port. Needed to install it as an app on Android and desktop (section 2.17) |
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
@@ -307,7 +322,7 @@ Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, L
 Proxmox does the restoring, so a restore always makes a machine on a Proxmox node. There are three ways in:
 
 - **A machine that still exists**: open it, go to its **Backups** tab and click **Restore**. You can restore it as a new machine next to the original, or over it
-- **Any machine, deleted ones included**: **Proxmox** > **Backups** > **Restore a machine** lists every machine with backups that server can read. **No longer here** shows only the ones that are gone
+- **Any machine, deleted ones included**: **Proxmox** > **Backups & snapshots** > **Restore a machine** lists every machine with backups that server can read. **No longer here** shows only the ones that are gone
 - **From the backup server**: right click a machine or one of its backups on **Backups** (or use its **⋮** button) and choose **Restore to Proxmox**. Rows under **Left behind** have a **Restore** button
 
 1. If more than one Proxmox server or node can reach the backup, choose where it goes
@@ -324,4 +339,53 @@ Tandem can be installed like an app, with its own icon and its own window.
 For HTTPS, either point a reverse proxy you already run (Nginx Proxy Manager, Caddy, Traefik) at Tandem and add its name to `ALLOWED_HOSTS`, or mount a certificate and key into the container and set `TLS_CERT` and `TLS_KEY` (section 2.14). A Let's Encrypt certificate made with the DNS challenge works even for a name that points at a private address.
 
 > [!CAUTION]
-> HTTPS does not add a login. Keep Tandem reachable only from your own network or VPN.
+> HTTPS does not add a login. Turn on `LOGIN` (section 2.18), and keep Tandem reachable only from your own network or VPN.
+
+## 2.18 Sign-in
+Tandem can ask everyone to sign in. It is off by default, so installs already behind a VPN or a login proxy keep working as they are. To see the pages first, open **demo** in the sidebar of the [live demo](https://tandem.serversatho.me): it is signed in for you.
+
+1. Set `LOGIN: "true"` in the compose file and redeploy
+1. Open Tandem within 15 minutes and create the first admin (user name and a password of at least 10 characters)
+1. Click your name in the sidebar, under **AI agents**, to reach **Account**: change your password, and turn on **two-factor codes** by scanning the QR code with an authenticator app (Google Authenticator, Aegis, 1Password, Bitwarden)
+1. Admins add people under **Users**: an **admin** can do everything, a **viewer** sees everything and changes nothing, with no terminals
+
+> [!NOTE]
+> The first admin can only be created in the first 15 minutes after the container starts, so nobody else can claim an install that has been running for a while. If you miss it, restart the container. Five wrong passwords lock an account for 15 minutes. Sessions last 30 days.
+
+**Sign in through your reverse proxy instead.** If Authelia, Authentik or another login proxy sits in front of Tandem, let it do the signing in:
+
+| Variable | Example | What it does |
+|----------|---------|--------------|
+| `LOGIN_PROXY_HEADER` | `Remote-User` (Authelia), `X-authentik-username` (Authentik) | The header that holds the signed-in user name |
+| `LOGIN_PROXY_FROM` | `172.18.0.0/16` | The proxy's addresses. The header is only believed from these, so nobody can fake it by talking to Tandem directly |
+| `LOGIN_PROXY_VIEWERS` | `kids,guest` | User names that only get to look |
+
+## 2.19 AI agents (MCP)
+Claude Code, Codex and any other AI agent that speaks MCP can use Tandem: look at every server, find problems, and, only if you allow it, start and stop machines, take snapshots, run backups, restart containers or install updates.
+
+1. Open **AI agents** in the sidebar and click **New token**
+1. Name it after the agent and where it runs, and tick what it may change: **Power**, **Snapshots**, **Docker** or **Updates**. With nothing ticked it can only read. The **What an agent can do** table on the same page shows which of these each tool needs
+1. Copy the token straight away (Tandem keeps only a fingerprint of it) and paste the line shown for your agent:
+
+```bash
+# Claude Code
+claude mcp add --transport http tandem http://your-server-ip:3040/mcp --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+```toml
+# Codex: ~/.codex/config.toml, with TANDEM_TOKEN set to the token in your shell
+[mcp_servers.tandem]
+url = "http://your-server-ip:3040/mcp"
+bearer_token_env_var = "TANDEM_TOKEN"
+```
+
+| Permission | What the agent may do |
+|------------|-----------------------|
+| (nothing ticked) | Read everything: servers, problems, machines and their settings, snapshots, backups, tasks, pools, datasets, data protection, containers and their logs, waiting updates |
+| **Power** | Start, shut down, restart or force-stop VMs and containers |
+| **Snapshots** | Take snapshots of machines and datasets, back up a machine now, run a replication |
+| **Docker** | Start, stop or restart Docker containers |
+| **Updates** | Install the waiting updates on a server (a TrueNAS restarts) |
+
+> [!NOTE]
+> Whatever you tick, an agent can never delete anything, open a terminal, add or remove servers or users, or pass its own commands through. `READ_ONLY` turns every change off. Every change an agent makes is in the container log under `agent:` and the token's name (`docker logs tandem | grep agent:`). Remove a token on the same page to lock its agent out at once.
