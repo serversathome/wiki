@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-18T23:00:00.000Z'
+date: '2026-12-19T15:00:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -41,7 +41,7 @@ Things Tandem does that the native interfaces do not:
 ![](/_files/tandem-depends.png =100%x)
 
 > [!CAUTION] Tandem has no login unless you turn it on
-> Out of the box, anyone who can open the page can do whatever its API keys can do, and can add or remove servers. Either set `LOGIN: "true"` (section 2.18), or keep it on your LAN or VPN behind something that adds a login such as Cloudflare Access, Authentik or Pangolin. Never forward a port to it.
+> Out of the box, anyone who can open the page can do whatever its API keys can do, and can add or remove servers. Either set `LOGIN: "true"` (section 2.19), or keep it on your LAN or VPN behind something that adds a login such as Cloudflare Access, Authentik or Pangolin. Never forward a port to it.
 
 # :logos:docker-icon: 1 · Deploy Tandem
 ```yaml
@@ -61,7 +61,7 @@ services:
     environment:
       READ_ONLY: "false"           # Tandem: "true" makes it a look-only status page that refuses every change
       ENABLE_SHELL: "false"        # Tandem: "true" allows terminals in the browser (see the caution about logins)
-      LOGIN: "false"               # Tandem: "true" makes everyone sign in (section 2.18)
+      LOGIN: "false"               # Tandem: "true" makes everyone sign in (section 2.19)
     volumes:
       - /mnt/tank/configs/tandem:/data
 ```
@@ -109,7 +109,7 @@ services:
 > For disk health and Docker containers, the key's user must be `root` or have passwordless sudo: **Credentials** > **Users** > edit the user > **Allow all sudo commands with no password**.
 
 > [!NOTE] Virtual machines and containers on TrueNAS
-> The **Virtual machines & containers** page under TrueNAS shows live processor and memory use, the address and the disk use of each container. TrueNAS does not report these itself, so Tandem reads them through the server's shell, which needs the same `root` or passwordless sudo as above. Each row has a **⋮** button with everything you can do to that machine; right clicking the row opens the same list.
+> The **Virtual machines & containers** page under TrueNAS shows live processor and memory use, the address and the disk use of each container. TrueNAS does not report these itself, so Tandem reads them through the server's shell, which needs the same `root` or passwordless sudo as above. Each row has a **⋮** button with everything you can do to that machine, including **Open a shell inside it** for a running container (section 2.13); right clicking the row opens the same list.
 
 ## 2.3 Add a Proxmox Backup Server (optional)
 If you back up to Proxmox Backup Server, add it too. Proxmox itself only tells you that a backup exists. The backup server knows whether it can still be read back.
@@ -129,7 +129,7 @@ A **Backup server** card appears on the **Overview**, between Proxmox and TrueNA
 - **Backups**: every machine's backups and whether they read back. Verify one now, protect one so pruning never removes it, or restore it to Proxmox. Right click a machine or a backup, or use its **⋮** button. At the bottom, **Left behind** lists machines that no longer exist on Proxmox but still have backups (see below)
 - **Jobs**: prune, clean-up (garbage collection) and verification, with their schedules and retention in plain words. Run one now, change it, or add a missing one. The **Daily clean-up** of backups left behind is set here too
 - **Activity**: what the backup server has been doing, with logs
-- **Scheduled tasks**: the cron jobs on its host (section 2.11)
+- **Scheduled tasks**: the cron jobs on its host (section 2.12)
 - **Host & updates**: the same page as for Proxmox and TrueNAS (processor, memory, charts, updates, disks, services), plus its datastores: space used, how much deduplication saves, when it will be full, and how many backups have been verified
 
 ![](/_files/tandem-pbs.png =100%x)
@@ -138,7 +138,7 @@ With more than one backup server the group gets the same **All** / one / some pi
 
 Two more things appear elsewhere once a backup server is in use:
 
-- **Restore a machine**: see section 2.16
+- **Restore a machine**: see section 2.17
 - **Get files back from a backup**: on a machine's **Backups** tab under Proxmox, a backup stored on the backup server has a **Get files** button. Go through its folders and download a file, or a folder as a zip, without restoring the whole machine
 - **Updates**: the backup server is listed on **Health & updates** with its waiting packages. To let Tandem check for and install them, and restart its services, set up shell access for it on the **Servers** page (the root password once, as for Proxmox, or the one line to paste described in section 2.1). Its API token is not allowed to do those itself
 
@@ -193,8 +193,22 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 - **Scrubs**: add, change or remove a pool's scrub schedule on **Data protection**. Right click one to **Scrub now**
 - **Health & updates** lists every dataset with no snapshot schedule or no second copy. Each row has **Add snapshots** and **Back up** buttons
 - **Proxmox snapshots**: **Proxmox** > **Backups & snapshots** lists every snapshot of every VM and container under each server's backups, oldest first, with a **Delete** button. Ones older than the age set on **Notifications** are highlighted
+- **Snapshot or back up one VM or container now**: right click it in **Virtual machines & containers** (or use its **⋮** button) and choose **Take snapshot…** or **Back up now…**. The same is on the machine's own **Snapshots** and **Backups** tabs
 
-## 2.7 Update every server
+## 2.7 Proxmox backup schedules
+**Proxmox** > **Backups & snapshots** > **Schedules** lists the backup jobs Proxmox runs on its own. **New schedule** adds one; right click a schedule (or use its **Edit** and **Delete** buttons) to change or remove it. Deleting a schedule keeps the backups it already made.
+
+1. **What to back up**: **Everything** (new machines included), **Only some** or **All except** with a list of machines to tick, or **A pool** if the server has pools
+1. **Save backups to**: any storage that takes backups, a Proxmox Backup Server included
+1. **How**: keep the machines running, pause each briefly, or shut each down and start it again
+1. **When**: **Every day** at a time, **Some days**, **Every hour**, or **Custom** for any Proxmox calendar event such as `mon..fri 02:30`. The next three runs are shown as Proxmox itself reads the schedule, so a mistake shows up before you save
+1. **Keep**: **A set number** (newest, hourly, daily, weekly, monthly, yearly), **The storage's own rule**, or **Everything**
+1. Optionally a description, the note written on each backup (`{{guestname}}` and friends), compression (not for a backup server, which compresses on its own), **Catch up on missed runs**, and **Switched on**
+
+> [!NOTE]
+> Proxmox runs these schedules itself, so they keep running while Tandem is closed or switched off.
+
+## 2.8 Update every server
 **Health & updates** shows what each server has waiting, and whether a Proxmox server still needs a restart for a new kernel.
 
 1. Click **Update all TrueNAS** or **Update all Proxmox**, or **Update** on one row
@@ -205,7 +219,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 > [!NOTE]
 > Updating Proxmox needs shell access (section 2.1). Before a TrueNAS update Tandem checks the pools and saves a copy of the configuration.
 
-## 2.8 Move a VM or container to another Proxmox server
+## 2.9 Move a VM or container to another Proxmox server
 1. On **Virtual machines & containers**, right click a machine and choose **Move to another node**
 1. Pick the other node or server, the storage for its disks, its network and its ID there
 1. Click **Move it**
@@ -216,7 +230,7 @@ A dataset that already has a backup gets **Change its backup** in the same menu.
 > [!NOTE] Which storage is offered
 > A running virtual machine can move to any storage. A stopped one can only go from ZFS to ZFS, or from non-ZFS to non-ZFS: start it first to move it anywhere. A container moving inside a cluster cannot arrive on ZFS from another kind of storage, and between separate servers it must stay on the same kind. Tandem only offers storage that works and says why.
 
-## 2.9 Apps and Docker containers on TrueNAS
+## 2.10 Apps and Docker containers on TrueNAS
 TrueNAS only reports its catalog apps over the API. Tandem also shows plain Docker containers and compose stacks:
 
 - **On other TrueNAS servers** it reads them through that server's own shell. Nothing to install
@@ -237,7 +251,7 @@ Updates work for both kinds:
 - **Catalog apps**: click **Update available** on an app, or **Update all**
 - **Compose stacks**: right click a container and choose **Update images**. Tandem runs the stack's own compose file on the server to pull newer images and recreate what changed
 
-## 2.10 Files
+## 2.11 Files
 The file browser on **Files** can download a file, download a whole folder as one zip (right click the folder and choose **Download as a zip**), and upload into the folder you are looking at.
 
 - **Upload a folder** sends a folder from your computer with everything in it. Its folders are made as ordinary folders, not datasets
@@ -246,7 +260,7 @@ The file browser on **Files** can download a file, download a whole folder as on
 - If a folder of that name is already there, Tandem asks first: **Keep both**, **Add what is missing** or **Add and replace**
 - Set `FILE_TRANSFER` to `"false"` to switch both off
 
-## 2.11 Disks and scheduled tasks on every server
+## 2.12 Disks and scheduled tasks on every server
 Every server's **Host & updates** page has the same sections, so TrueNAS, Proxmox and the backup server look alike. The top card shows the processor (model, cores, how busy it is in plain words, uptime), memory and the system disk. On any server with ZFS, memory is split into **in use**, **ZFS cache** and **free**: Linux counts the cache as used, but ZFS gives it back the moment something needs it. On a backup server, reading the cache needs shell access (section 2.1). A backup server that runs as a container (on TrueNAS, for one) shows the memory it really uses, since it shares the host's processor and memory.
 
 - **Disks**: each drive with its health (SMART), temperature, age and, for SSDs, how much of its life is used. A drive that needs watching or is failing is highlighted, sorted to the top, and listed under **Needs attention** on **Health & updates** and the **Overview**. Click one for its full report
@@ -254,17 +268,19 @@ Every server's **Host & updates** page has the same sections, so TrueNAS, Proxmo
 - **Scheduled tasks**: each server has a **Scheduled tasks** tab. On TrueNAS these are its own cron jobs. On Proxmox and the backup server Tandem reads them over shell access: root's crontab, `/etc/crontab` and `/etc/cron.d`. Tasks in root's crontab and the ones you make in Tandem can be changed, switched off and deleted (Tandem keeps a copy of the crontab first). Files that come from installed packages are shown and can be run, but are left alone
 
 > [!NOTE]
-> TrueNAS raises no alert when a scheduled task fails, it only records a failed job. Tandem notices, lists it under **Needs attention**, and can send a notification (section 2.13). Failed cloud syncs, replications and rsync tasks already raise TrueNAS alerts, so they show up there.
+> TrueNAS raises no alert when a scheduled task fails, it only records a failed job. Tandem notices, lists it under **Needs attention**, and can send a notification (section 2.14). Failed cloud syncs, replications and rsync tasks already raise TrueNAS alerts, so they show up there.
 
-## 2.12 Terminals and the script library
-With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host and in any Docker container, plus the screen of a VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first. In a cluster, shell access set up once covers every node.
+## 2.13 Terminals and the script library
+With `ENABLE_SHELL: "true"` Tandem can open a terminal on the Proxmox host, in any LXC, on the TrueNAS host, in the containers TrueNAS runs (a TrueNAS VM gets its serial console) and in any Docker container, plus the screen of a Proxmox VM. This is also what makes the community script library one click: pick a script, choose the Proxmox server, and Tandem opens its shell and types the command for you. With shell access set up (section 2.1) the shell opens already signed in as root; without it, Proxmox asks you to sign in first. In a cluster, shell access set up once covers every node.
 
 ![](/_files/tandem-scripts.png =100%x)
+
+A VM's screen opens across the whole width of the window. **Fit** shows all of it; **100%**, **150%** and **200%** draw it larger and let you scroll around it, and **Full screen** gives it the whole monitor. The screen is a picture of the VM's monitor, so lines do not rewrap: for bigger text with nothing to scroll, use **Fit** in **Full screen**.
 
 > [!CAUTION]
 > Shell access with no login means a root terminal for anyone who can reach the page. Only turn it on where you trust everyone on the network.
 
-## 2.13 Notifications
+## 2.14 Notifications
 Tandem can tell you when something needs you, on your phone, in chat or by email, even with Tandem closed. It sends through [Apprise](https://github.com/caronc/apprise), which is built into the image and speaks to more than 100 services.
 
 ![](/_files/tandem-notify.png =100%x)
@@ -299,7 +315,7 @@ What you can choose:
 > [!WARNING]
 > An Apprise URL usually contains a password or token. Tandem keeps it in `notify.json` in its data folder and never shows it again in full, so protect that folder like the rest of it.
 
-## 2.14 Settings
+## 2.15 Settings
 
 | Variable | What it does |
 |----------|--------------|
@@ -309,16 +325,16 @@ What you can choose:
 | `COMMUNITY_SCRIPTS` | `false` hides the Proxmox script library |
 | `FILE_TRANSFER` | `false` removes download and upload from the file browser |
 | `DEMO_MODE` | `true` shows sample data and needs no servers |
-| `LOGIN` | `true` makes everyone sign in (section 2.18). Off by default |
-| `LOGIN_PROXY_HEADER`, `LOGIN_PROXY_FROM` | Sign in through your reverse proxy instead: the header with the user name, and the proxy's addresses it is trusted from (section 2.18) |
-| `TLS_CERT`, `TLS_KEY` | Paths inside the container to a certificate (full chain) and its key, in PEM. Tandem then serves HTTPS on the same port. Needed to install it as an app on Android and desktop (section 2.17) |
+| `LOGIN` | `true` makes everyone sign in (section 2.19). Off by default |
+| `LOGIN_PROXY_HEADER`, `LOGIN_PROXY_FROM` | Sign in through your reverse proxy instead: the header with the user name, and the proxy's addresses it is trusted from (section 2.19) |
+| `TLS_CERT`, `TLS_KEY` | Paths inside the container to a certificate (full chain) and its key, in PEM. Tandem then serves HTTPS on the same port. Needed to install it as an app on Android and desktop (section 2.18) |
 
 The full list is in the [README](https://github.com/serversathome/tandem#settings).
 
-## 2.15 Themes
+## 2.16 Themes
 Open the theme picker to switch between Glass, Network console, Adwaita, Aqua, Luna, Terminal, Nord and High contrast, each in light and dark. The same panel has a switch to hide the built-in explanations once you know your way around.
 
-## 2.16 Restore a machine
+## 2.17 Restore a machine
 Proxmox does the restoring, so a restore always makes a machine on a Proxmox node. There are three ways in:
 
 - **A machine that still exists**: open it, go to its **Backups** tab and click **Restore**. You can restore it as a new machine next to the original, or over it
@@ -330,18 +346,18 @@ Proxmox does the restoring, so a restore always makes a machine on a Proxmox nod
 1. Leave **Give it new network addresses (MAC)** off to bring a deleted machine back as it was, so DHCP reservations and firewall rules still match. Turn it on if the original or another copy may still be running
 1. Click **Restore** and follow it under **Activity**
 
-## 2.17 Install it as an app
+## 2.18 Install it as an app
 Tandem can be installed like an app, with its own icon and its own window.
 
 - **iPhone and iPad**: open Tandem in Safari, tap **Share**, then **Add to Home Screen**. This works over plain HTTP too
 - **Android and desktop (Chrome, Edge)**: the browser menu offers **Install app**, but only when Tandem comes over HTTPS with a certificate your devices trust
 
-For HTTPS, either point a reverse proxy you already run (Nginx Proxy Manager, Caddy, Traefik) at Tandem and add its name to `ALLOWED_HOSTS`, or mount a certificate and key into the container and set `TLS_CERT` and `TLS_KEY` (section 2.14). A Let's Encrypt certificate made with the DNS challenge works even for a name that points at a private address.
+For HTTPS, either point a reverse proxy you already run (Nginx Proxy Manager, Caddy, Traefik) at Tandem and add its name to `ALLOWED_HOSTS`, or mount a certificate and key into the container and set `TLS_CERT` and `TLS_KEY` (section 2.15). A Let's Encrypt certificate made with the DNS challenge works even for a name that points at a private address.
 
 > [!CAUTION]
-> HTTPS does not add a login. Turn on `LOGIN` (section 2.18), and keep Tandem reachable only from your own network or VPN.
+> HTTPS does not add a login. Turn on `LOGIN` (section 2.19), and keep Tandem reachable only from your own network or VPN.
 
-## 2.18 Sign-in
+## 2.19 Sign-in
 Tandem can ask everyone to sign in. It is off by default, so installs already behind a VPN or a login proxy keep working as they are. To see the pages first, open **demo** in the sidebar of the [live demo](https://tandem.serversatho.me): it is signed in for you.
 
 1. Set `LOGIN: "true"` in the compose file and redeploy
@@ -360,7 +376,7 @@ Tandem can ask everyone to sign in. It is off by default, so installs already be
 | `LOGIN_PROXY_FROM` | `172.18.0.0/16` | The proxy's addresses. The header is only believed from these, so nobody can fake it by talking to Tandem directly |
 | `LOGIN_PROXY_VIEWERS` | `kids,guest` | User names that only get to look |
 
-## 2.19 AI agents (MCP)
+## 2.20 AI agents (MCP)
 Claude Code, Codex and any other AI agent that speaks MCP can use Tandem: look at every server, find problems, and, only if you allow it, start and stop machines, take snapshots, run backups, restart containers or install updates.
 
 1. Open **AI agents** in the sidebar and click **New token**
