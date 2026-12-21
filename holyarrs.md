@@ -2,7 +2,7 @@
 title: HolyArrs
 description: A guide to deploying HolyArrs
 published: true
-date: '2026-12-21T13:24:27.967Z'
+date: '2026-12-21T18:41:32.075Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
@@ -116,3 +116,6 @@ docker exec holyarrs /holyarrs restore --pre-update
 
 > [!WARNING]
 > The config folder holds the master key that encrypts every stored password and API key. Back it up with the rest of `/mnt/tank/configs/holyarrs` and keep it on local disk.
+
+# :simple-icons:patreon: 3 · Video
+[![](/holyarrs-thumbnail.png)](https://www.patreon.com/serversathome/posts/holyarrs-one-app-178966415)
