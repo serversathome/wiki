@@ -2,7 +2,7 @@
 title: Tandem
 description: A guide to deploying Tandem
 published: true
-date: '2026-12-19T15:00:00.000Z'
+date: '2026-12-21T23:03:47.817Z'
 tags: []
 editor: markdown
 dateCreated: '2026-12-08T18:00:00.000Z'
@@ -405,3 +405,8 @@ bearer_token_env_var = "TANDEM_TOKEN"
 
 > [!NOTE]
 > Whatever you tick, an agent can never delete anything, open a terminal, add or remove servers or users, or pass its own commands through. `READ_ONLY` turns every change off. Every change an agent makes is in the container log under `agent:` and the token's name (`docker logs tandem | grep agent:`). Remove a token on the same page to lock its agent out at once.
+
+# :logos:youtube-icon: 3 · Video 
+::block-youtube{url="https://youtu.be/q4CwX9-QRIE"}
+::
+
