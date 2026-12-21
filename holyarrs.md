@@ -2,7 +2,7 @@
 title: HolyArrs
 description: A guide to deploying HolyArrs
 published: true
-date: '2026-11-30T17:31:46.047Z'
+date: '2026-12-21T13:24:27.967Z'
 tags: []
 editor: markdown
 dateCreated: '2026-11-30T12:00:00.000Z'
@@ -40,7 +40,7 @@ services:
       - 6262:6262
     volumes:
       - /mnt/tank/configs/holyarrs:/config
-      - /mnt/tank/media:/data
+      - /mnt/tank/media:/media
 ```
 
 1. Create the config folder and give it to the app user:
