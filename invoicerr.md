@@ -2,7 +2,7 @@
 title: Invoicerr
 description: A guide to deploying Invoicerr
 published: true
-date: '2026-11-04T16:23:36.803Z'
+date: '2026-12-23T17:14:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:30.658Z'
@@ -36,7 +36,7 @@ Invoicerr is a simple, open-source invoicing application designed to help freela
 ```yaml
 services:
   invoicerr:
-    image: ghcr.io/invoicerr-app/invoicerr:v1.4.5c
+    image: ghcr.io/invoicerr-app/invoicerr:v1.4.6b
     ports:
       - 8001:80
     environment:

@@ -2,7 +2,7 @@
 title: Headscale
 description: A guide to deploy Headscale with the Headscale-UI
 published: true
-date: '2026-11-04T23:32:10.714Z'
+date: '2026-12-23T17:13:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:03.838Z'
@@ -61,7 +61,7 @@ wget -q -O headscale.sh https://raw.githubusercontent.com/serversathome/Serversa
 ```yaml
 services:
   headscale:
-    image: 'headscale/headscale:0.29.6'
+    image: 'headscale/headscale:0.29.9'
     container_name: 'headscale'
     restart: 'unless-stopped'
     command: 'serve'

@@ -2,7 +2,7 @@
 title: OpnForm
 description: A guide to deploying OpnForm
 published: true
-date: '2026-12-03T21:01:07.275Z'
+date: '2026-12-23T17:03:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-09-28T16:23:10.223Z'
@@ -212,6 +212,17 @@ services:
       - api
     restart: unless-stopped
 
+  api-country-worker:
+    image: jhumanj/opnform-api:latest
+    container_name: opnform-api-country-worker
+    command: ["php", "artisan", "queue:work", "--queue=form-view-country", "--timeout=30"]
+    environment: *api-env
+    volumes:
+      - /mnt/tank/configs/opnform/storage:/usr/share/nginx/html/storage
+    depends_on:
+      - api
+    restart: unless-stopped
+
   api-scheduler:
     image: jhumanj/opnform-api:latest
     container_name: opnform-api-scheduler
@@ -285,7 +296,10 @@ services:
 2. Deploy the stack and give the API a minute on first boot while it runs its database migrations
 
 > [!WARNING]
-> The three API containers and the Nginx ingress do not get `user: "568:568"`. The API entrypoint writes PHP config into the image, creates its storage folders and chowns them to `www-data` before starting PHP-FPM, and the Nginx ingress renders its config template at startup. Both need to start as root. The storage folder will end up owned by `www-data` after the first boot, which is expected.
+> The four API containers and the Nginx ingress do not get `user: "568:568"`. The API entrypoint writes PHP config into the image, creates its storage folders and chowns them to `www-data` before starting PHP-FPM, and the Nginx ingress renders its config template at startup. Both need to start as root. The storage folder will end up owned by `www-data` after the first boot, which is expected.
+
+> [!NOTE]
+> `api-country-worker` is new. It works through the queue that records which country each form view came from. If you deployed OpnForm before it existed, add it to your compose.
 
 > [!NOTE]
 > Your URL is set once, in `OPNFORM_URL`, and the compose file fills in all four places OpnForm needs it. After any change to the `.env` file, click **Deploy** again in Dockge (or run `docker compose up -d`) so the containers are recreated. A plain restart does not pick up new values.

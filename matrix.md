@@ -2,7 +2,7 @@
 title: Matrix Server
 description: A guide to deploying a Matrix server
 published: true
-date: '2026-11-04T23:32:20.739Z'
+date: '2026-12-23T17:20:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-03-17T13:27:24.544Z'
@@ -47,7 +47,7 @@ graph TB
 | PostgreSQL | TrueNAS | `postgres:16-alpine` | Database for Synapse |
 | Sable | TrueNAS | `ghcr.io/sableclient/sable:latest` | Browser client (optional) |
 | LiveKit SFU | VPS | `livekit/livekit-server:latest` | Voice/video media routing |
-| lk-jwt-service | VPS | `ghcr.io/element-hq/lk-jwt-service:latest` | MatrixRTC auth tokens |
+| lk-jwt-service | VPS | `ghcr.io/element-hq/lk-jwt-service:0.10.0` | MatrixRTC auth tokens |
 
 > [!WARNING]
 > Synapse and Sable run on your NAS at home — no ports need to be opened on your router since all inbound traffic arrives through the Cloudflare Tunnel. LiveKit **requires a VPS with a public IP** and open UDP ports because Cloudflare tunnels only handle HTTP/WebSocket traffic, not UDP media streams.
@@ -371,7 +371,7 @@ services:
       - ./livekit.yaml:/etc/livekit.yaml:ro
 
   lk-jwt-service:
-    image: ghcr.io/element-hq/lk-jwt-service:latest
+    image: ghcr.io/element-hq/lk-jwt-service:0.10.0
     container_name: lk-jwt-service
     restart: unless-stopped
     network_mode: host
@@ -382,6 +382,9 @@ services:
       - LIVEKIT_SECRET=your-api-secret
       - LIVEKIT_FULL_ACCESS_HOMESERVERS=yourdomain.com
 ```
+
+> [!CAUTION]
+> Keep `lk-jwt-service` on `0.10.0` for this setup. From `0.11.0` it only runs as a Matrix **application service** and won't start with the variables above, so `latest` breaks calls. Moving to `0.11.0` or newer means adding a registration file to Synapse and changing the `matrix_rtc` settings. Follow the upstream [upgrade steps](https://github.com/element-hq/lk-jwt-service/blob/main/docs/deployment.md#upgrading-an-existing-deployment) when you're ready.
 
 > [!NOTE]
 > Both services use `network_mode: host` — no `ports:` mappings are needed. This avoids Docker's iptables rules bypassing UFW. LiveKit binds directly for UDP media performance, and lk-jwt-service binds to `localhost:8081` where the Cloudflare Tunnel can reach it. Since port 8081 is not opened in UFW, it is not exposed to the internet.

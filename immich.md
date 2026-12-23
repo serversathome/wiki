@@ -2,7 +2,7 @@
 title: Immich
 description: A guide to deploying Immich on TrueNAS and via docker
 published: true
-date: '2026-11-11T10:14:31.391Z'
+date: '2026-12-23T16:00:01.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:25.101Z'
@@ -12,6 +12,9 @@ dateCreated: '2026-01-15T15:05:25.101Z'
 Easily back up, organize, and manage your photos on your own server. Immich helps you browse, search and organize your photos and videos with ease, without sacrificing your privacy.
 
 # 1 · Deploy Immich
+
+> [!CAUTION]
+> Already running Immich with Docker Compose? Don't paste the new database image over your existing one. The compose files below use Postgres 19, which can't open a Postgres 14 `db` folder. Follow [Upgrading from v3 to v4](#h-2-upgrading-from-v3-to-v4) first.
 
 > [!WARNING]
 > Upgrading from before v1.133? Do the VectorChord migration first (see the [v3.0.0 release notes](https://github.com/immich-app/immich/releases/tag/v3.0.0)).
@@ -38,8 +41,7 @@ Immich has a custom yaml compose builder you can try [here!](https://immich.app/
    > [!WARNING]
    > The **Postgres Data Storage** needs the **☑ Automatic Permissions** checkbox checked!
 
-1. Under **Additional Environment Variables**, add `MACHINE_LEARNING_MODEL_REVISION` with the value `v2` (the optimized machine learning models, see the Docker Compose tabs)
-4. If you can, increase limits on the **Resources Configuration**
+1. If you can, increase limits on the **Resources Configuration**
 ::
 
 > [!TIP]
@@ -55,6 +57,7 @@ services:
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     volumes:
       - ${UPLOAD_LOCATION}:/data
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -80,14 +83,14 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -99,6 +102,8 @@ services:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 volumes:
   model-cache:
@@ -108,20 +113,18 @@ volumes:
 
  ```yaml
 UPLOAD_LOCATION=/mnt/tank/configs/immich/uploads
-IMMICH_VERSION=v3
+CACHE_LOCATION=/mnt/tank/configs/immich/cache
+IMMICH_VERSION=v4
 DB_DATA_LOCATION=/mnt/tank/configs/immich/db
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich
-MACHINE_LEARNING_MODEL_REVISION=v2
  ```
 
 > [!CAUTION]
 > Make sure to change the `DB_PASSWORD` to something random! Use only the characters `A-Za-z0-9` (no special characters or spaces), e.g. generate one with `openssl rand -hex 24`.
 
-Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v3` follows the current major version; pin a specific version like `v3.3.5` if you prefer.
-
-`MACHINE_LEARNING_MODEL_REVISION=v2` switches the machine learning container to Immich's optimized models (opt-in since v3.3.0): faster and lighter on memory on every backend, CPU included, with numerically identical results, so no jobs need re-running. The new models download the first time each one is used. Immich plans to make this the default in a later release.
+Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v4` follows the current major version; pin a specific version like `v4.0.1` if you prefer.
 
 ### Folder Structure
 ```xml
@@ -129,10 +132,12 @@ tank
  └── configs
    └── immich
         ├── uploads
+        ├── cache
         └── db
 ```
 
 - The `uploads` directory will be where all photos are stored in individual folders per user
+- The `cache` directory holds data Immich can download again, so it doesn't need a backup. Keep it on fast storage, ideally an SSD
 
 > [!NOTE]
 > Since Immich runs as `root` **Generic permissions** are fine for all of these datasets
@@ -157,6 +162,7 @@ services:
                 - video
     volumes:
       - ${UPLOAD_LOCATION}:/data
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -190,14 +196,14 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -209,6 +215,8 @@ services:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 volumes:
   model-cache:
@@ -218,22 +226,20 @@ volumes:
 
  ```yaml
 UPLOAD_LOCATION=/mnt/tank/configs/immich/uploads
-IMMICH_VERSION=v3
+CACHE_LOCATION=/mnt/tank/configs/immich/cache
+IMMICH_VERSION=v4
 DB_DATA_LOCATION=/mnt/tank/configs/immich/db
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich
 MACHINE_LEARNING_MODEL_TTL=0
 MACHINE_LEARNING_MODEL_TTL_POLL_S=0
-MACHINE_LEARNING_MODEL_REVISION=v2
  ```
 
 > [!CAUTION]
 > Make sure to change the `DB_PASSWORD` to something random! Use only the characters `A-Za-z0-9` (no special characters or spaces), e.g. generate one with `openssl rand -hex 24`.
 
-Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v3` follows the current major version; pin a specific version like `v3.3.5` if you prefer.
-
-`MACHINE_LEARNING_MODEL_REVISION=v2` switches the machine learning container to Immich's optimized models (opt-in since v3.3.0): faster and lighter on memory on every backend, CPU included, with numerically identical results, so no jobs need re-running. The new models download the first time each one is used. Immich plans to make this the default in a later release.
+Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v4` follows the current major version; pin a specific version like `v4.0.1` if you prefer.
 
 > [!NOTE]
 > In case you want to use multiple gpus see: [https://docs.immich.app/features/ml-hardware-acceleration#multi-gpu](https://docs.immich.app/features/ml-hardware-acceleration#multi-gpu)
@@ -248,10 +254,12 @@ tank
  └── configs
    └── immich
         ├── uploads
+        ├── cache
         └── db
 ```
 
 - The `uploads` directory will be where all photos are stored in individual folders per user
+- The `cache` directory holds data Immich can download again, so it doesn't need a backup. Keep it on fast storage, ideally an SSD
 
 > [!NOTE]
 > Since Immich runs as `root` **Generic permissions** are fine for all of these datasets
@@ -280,6 +288,7 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - ${UPLOAD_LOCATION}:/data
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -310,14 +319,14 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -329,6 +338,8 @@ services:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 volumes:
   model-cache:
@@ -343,22 +354,20 @@ volumes:
 
  ```yaml
 UPLOAD_LOCATION=/mnt/tank/configs/immich/uploads
-IMMICH_VERSION=v3
+CACHE_LOCATION=/mnt/tank/configs/immich/cache
+IMMICH_VERSION=v4
 DB_DATA_LOCATION=/mnt/tank/configs/immich/db
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich
 MACHINE_LEARNING_MODEL_TTL=0
 MACHINE_LEARNING_MODEL_TTL_POLL_S=0
-MACHINE_LEARNING_MODEL_REVISION=v2
  ```
 
 > [!CAUTION]
 > Make sure to change the `DB_PASSWORD` to something random! Use only the characters `A-Za-z0-9` (no special characters or spaces), e.g. generate one with `openssl rand -hex 24`.
 
-Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v3` follows the current major version; pin a specific version like `v3.3.5` if you prefer.
-
-`MACHINE_LEARNING_MODEL_REVISION=v2` switches the machine learning container to Immich's optimized models (opt-in since v3.3.0): faster and lighter on memory on every backend, CPU included, with numerically identical results, so no jobs need re-running. The new models download the first time each one is used. Immich plans to make this the default in a later release.
+Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v4` follows the current major version; pin a specific version like `v4.0.1` if you prefer.
 
 
 ### Folder Structure
@@ -368,10 +377,12 @@ tank
  └── configs
    └── immich
         ├── uploads
+        ├── cache
         └── db
 ```
 
 - The `uploads` directory will be where all photos are stored in individual folders per user
+- The `cache` directory holds data Immich can download again, so it doesn't need a backup. Keep it on fast storage, ideally an SSD
 
 > [!NOTE]
 > Since Immich runs as `root` **Generic permissions** are fine for all of these datasets
@@ -407,6 +418,7 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - ${UPLOAD_LOCATION}:/data
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -422,15 +434,10 @@ services:
   immich-machine-learning:
     container_name: immich_machine_learning
     image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}-openvino
-    group_add:
-      - video
-    device_cgroup_rules:
-      - 'c 189:* rmw'
     devices:
       - /dev/dri:/dev/dri
     volumes:
       - model-cache:/cache
-      - /dev/bus/usb:/dev/bus/usb
     env_file:
       - .env
     restart: unless-stopped
@@ -439,14 +446,14 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -458,6 +465,8 @@ services:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 volumes:
   model-cache:
@@ -472,22 +481,20 @@ volumes:
 
  ```yaml
 UPLOAD_LOCATION=/mnt/tank/configs/immich/uploads
-IMMICH_VERSION=v3
+CACHE_LOCATION=/mnt/tank/configs/immich/cache
+IMMICH_VERSION=v4
 DB_DATA_LOCATION=/mnt/tank/configs/immich/db
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich
 MACHINE_LEARNING_MODEL_TTL=0
 MACHINE_LEARNING_MODEL_TTL_POLL_S=0
-MACHINE_LEARNING_MODEL_REVISION=v2
  ```
 
 > [!CAUTION]
 > Make sure to change the `DB_PASSWORD` to something random! Use only the characters `A-Za-z0-9` (no special characters or spaces), e.g. generate one with `openssl rand -hex 24`.
 
-Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v3` follows the current major version; pin a specific version like `v3.3.5` if you prefer.
-
-`MACHINE_LEARNING_MODEL_REVISION=v2` switches the machine learning container to Immich's optimized models (opt-in since v3.3.0): faster and lighter on memory on every backend, CPU included, with numerically identical results, so no jobs need re-running. The new models download the first time each one is used. Immich plans to make this the default in a later release.
+Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v4` follows the current major version; pin a specific version like `v4.0.1` if you prefer.
 
 
 ### Folder Structure
@@ -497,10 +504,12 @@ tank
  └── configs
    └── immich
         ├── uploads
+        ├── cache
         └── db
 ```
 
 - The `uploads` directory will be where all photos are stored in individual folders per user
+- The `cache` directory holds data Immich can download again, so it doesn't need a backup. Keep it on fast storage, ideally an SSD
 
 > [!NOTE]
 > Since Immich runs as `root` **Generic permissions** are fine for all of these datasets
@@ -529,6 +538,7 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - ${UPLOAD_LOCATION}:/data
+      - ${CACHE_LOCATION}:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -554,14 +564,14 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: unless-stopped
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
@@ -573,6 +583,8 @@ services:
       - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
     shm_size: 128mb
     restart: unless-stopped
+    healthcheck:
+      disable: false
 
 volumes:
   model-cache:
@@ -588,20 +600,18 @@ volumes:
 
  ```yaml
 UPLOAD_LOCATION=/mnt/tank/configs/immich/uploads
-IMMICH_VERSION=v3
+CACHE_LOCATION=/mnt/tank/configs/immich/cache
+IMMICH_VERSION=v4
 DB_DATA_LOCATION=/mnt/tank/configs/immich/db
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich
-MACHINE_LEARNING_MODEL_REVISION=v2
  ```
 
 > [!CAUTION]
 > Make sure to change the `DB_PASSWORD` to something random! Use only the characters `A-Za-z0-9` (no special characters or spaces), e.g. generate one with `openssl rand -hex 24`.
 
-Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v3` follows the current major version; pin a specific version like `v3.3.5` if you prefer.
-
-`MACHINE_LEARNING_MODEL_REVISION=v2` switches the machine learning container to Immich's optimized models (opt-in since v3.3.0): faster and lighter on memory on every backend, CPU included, with numerically identical results, so no jobs need re-running. The new models download the first time each one is used. Immich plans to make this the default in a later release.
+Set the `IMMICH_VERSION` based on the releases [here](https://github.com/immich-app/immich/releases/). `v4` follows the current major version; pin a specific version like `v4.0.1` if you prefer.
 
 ### Folder Structure
 ```xml
@@ -609,10 +619,12 @@ tank
  └── configs
    └── immich
         ├── uploads
+        ├── cache
         └── db
 ```
 
 - The `uploads` directory will be where all photos are stored in individual folders per user
+- The `cache` directory holds data Immich can download again, so it doesn't need a backup. Keep it on fast storage, ideally an SSD
 
 > [!NOTE]
 > Since Immich runs as `root` **Generic permissions** are fine for all of these datasets
@@ -621,7 +633,35 @@ tank
 
 :::
 
-# 2 · Adding External Libraries
+# 2 · Upgrading from v3 to v4
+
+These steps are for Docker Compose installs. The TrueNAS app manages its own Postgres image, so there you only need to update the app.
+
+::block-steps
+1. [Back up your database](https://docs.immich.app/administration/backup-and-restore) and update the mobile apps. A v4 server doesn't support v2 of the mobile app
+1. Stop the whole stack, including Postgres
+1. Set `IMMICH_VERSION=v4` and add `CACHE_LOCATION` to your env variables, then add the `${CACHE_LOCATION}:/cache` line to `immich-server`
+1. Change the `database` image to the **upgrade** version. It converts a Postgres 14 to 18 folder to Postgres 19 in place:
+
+   ```yaml
+   image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
+   ```
+
+1. Start the stack. Postgres restarts during the upgrade, so a few connection errors in the Immich logs are normal
+1. Once everything works, you can switch to `ghcr.io/immich-app/postgres:19-vectorchord1.5.0`. This only saves disk space, staying on the `-upgrade` image is fine
+::
+
+> [!NOTE]
+> The Postgres upgrade is optional in v4. To put it off, keep your current `database` image as long as it has VectorChord 0.4 or newer (`14-vectorchord0.4.3-pgvectors0.2.0` does). Immich plans to deprecate Postgres versions older than 18 in v5.
+
+Other changes in v4 to know about:
+
+- The optimized `v2` machine learning models are now the default, so you can remove `MACHINE_LEARNING_MODEL_REVISION=v2`. If you never set it, the new models download on first use. Set it to `main` to keep the old models
+- Immich now sends stricter security headers. If you use a custom map style or embed Immich in another site (such as a dashboard iframe), set `IMMICH_HELMET_FILE=false` or supply your own helmet file
+
+See Immich's [v4 migration guide](https://immich.app/blog/v4-migration) for the full list.
+
+# 3 · Adding External Libraries
 
 ::block-steps
 1. If installing from the TrueNAS apps catalog, under **Storage Configuration →  Additional Storage**, add a host path pointed to where your photos are stored
@@ -636,7 +676,7 @@ tank
 1. Click **Save**
 ::
 
-# 3 · Migrating to New Dataset Structure
+# 4 · Migrating to New Dataset Structure
 Assuming you have the following legacy datasets:
 ```xml
 tank
@@ -686,7 +726,7 @@ d. Click the blue **Update** button
 1. Once all running, you can remove the old dataset `immich`
 ::
 
-# 4 · Picking the right CLIP model
+# 5 · Picking the right CLIP model
 
 [Immich's documentation](https://docs.immich.app/features/searching#clip-models) is very thorough regarding this so you should just read from there.
 Many users don't even know that they can change the model and that it will impact their users significantly, especially if they are not English speakers.
@@ -697,6 +737,6 @@ Immich team also provided a list of languages that are supported by the Multilin
 * `nllb` models expect the search query to be in the language specified in the user settings
 * `xlm` and `siglip2` models understand search text regardless of the current language setting
 
-# :logos:youtube-icon: 4 · Video
+# :logos:youtube-icon: 6 · Video
 ::block-youtube{url="https://youtu.be/Kxg0JpWTDNQ"}
 ::

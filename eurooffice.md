@@ -2,7 +2,7 @@
 title: Euro-Office
 description: A guide to deploying Euro-Office in docker
 published: true
-date: '2026-11-04T23:32:19.567Z'
+date: '2026-12-23T17:12:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-06-09T11:51:24.911Z'
@@ -19,7 +19,7 @@ Under the hood, Euro-Office is a fork of **OnlyOffice**. On launch it is functio
 ```yaml
 services:
   euro-office:
-    image: ghcr.io/euro-office/documentserver:v9.3.7
+    image: ghcr.io/euro-office/documentserver:v9.3.10
     container_name: euro-office
     restart: unless-stopped
     ports:

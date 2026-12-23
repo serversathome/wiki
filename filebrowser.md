@@ -2,7 +2,7 @@
 title: File Browser
 description: A guide to deploy the File Browser Quantum replacement in docker
 published: true
-date: '2026-11-04T16:24:07.707Z'
+date: '2026-12-23T17:17:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:04:39.442Z'
@@ -70,7 +70,7 @@ Everything you can set is in the [full config reference](https://filebrowserquan
 ```yaml
 services:
   filebrowser:
-    image: ghcr.io/gtsteffaniak/filebrowser:2.0-stable
+    image: ghcr.io/gtsteffaniak/filebrowser:2.1-stable
     container_name: filebrowser
     user: "0:0"
     volumes:

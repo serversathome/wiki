@@ -2,7 +2,7 @@
 title: Audiobookshelf
 description: A guide to deploying Audiobookshelf
 published: true
-date: '2026-11-04T23:31:39.352Z'
+date: '2026-12-23T17:10:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-08-14T11:19:57.749Z'
@@ -23,7 +23,7 @@ It is fully open source, including the Android and iOS apps, so nothing about yo
 ```yaml
 services:
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:2.37.2
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     container_name: audiobookshelf
     restart: unless-stopped
     user: "568:568"
@@ -48,6 +48,9 @@ chown -R 568:568 /mnt/tank/configs/audiobookshelf /mnt/tank/media/books
 ```
 
 Browse to `http://YOUR-SERVER-IP:13378` and create the root account on first launch.
+
+> [!NOTE]
+> Version 3 replaces the web interface with a new one. **Upgrading from 2.x?** Back up `/mnt/tank/configs/audiobookshelf` before you change the tag.
 
 ::
 

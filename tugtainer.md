@@ -2,7 +2,7 @@
 title: Tugtainer
 description: A guide to deploying Tugtainer
 published: true
-date: '2026-11-04T23:31:56.515Z'
+date: '2026-12-23T16:00:03.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:09:08.384Z'
@@ -18,12 +18,15 @@ It checks your running containers against their registries, flags the ones with 
 
 The project now ships with a **socket-proxy by default**, so Tugtainer talks to Docker over TCP instead of touching the raw socket. Pick the tab that fits how you like to run things.
 
+> [!WARNING]
+> Upgrading from 1.x? Tugtainer can't update itself from 1 to 2. Change the image tag and recreate the container yourself, keeping the same `/tugtainer` folder. Update every remote **agent** to `2` at the same time, because 1.x and 2.x can't talk to each other. 2.x has no 32-bit ARM (`arm/v7`) image.
+
 :::block-tabs
 ::block-tab{label="Direct Socket"}
 ```yaml
 services:
   tugtainer:
-    image: ghcr.io/quenary/tugtainer:1
+    image: ghcr.io/quenary/tugtainer:2
     container_name: tugtainer
     environment:
       AGENT_SECRET: CHANGE_ME!
@@ -73,7 +76,7 @@ services:
       dev.quenary.tugtainer.protected: "true"
 
   tugtainer:
-    image: ghcr.io/quenary/tugtainer:1
+    image: ghcr.io/quenary/tugtainer:2
     container_name: tugtainer
     depends_on:
       - socket-proxy
@@ -152,7 +155,7 @@ To manage other machines from one UI, deploy the **Tugtainer Agent** on each rem
 ```yaml
 services:
   tugtainer-agent:
-    image: ghcr.io/quenary/tugtainer-agent:1
+    image: ghcr.io/quenary/tugtainer-agent:2
     container_name: tugtainer-agent
     environment:
       AGENT_SECRET: CHANGE_ME!

@@ -2,7 +2,7 @@
 title: Rackpad
 description: A guide to deploying Rackpad
 published: true
-date: '2026-11-04T23:31:42.571Z'
+date: '2026-12-23T17:18:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-05-30T13:24:08.606Z'
@@ -35,7 +35,7 @@ It also includes optional OIDC SSO (authorization-code + PKCE), admin-only JSON 
 ```yaml
 services:
   rackpad:
-    image: ghcr.io/kobii-git/rackpad:1.8.5
+    image: ghcr.io/kobii-git/rackpad:1.10.0
     container_name: rackpad
     init: true
     ports:
@@ -72,7 +72,7 @@ services:
 ```
 
 > [!WARNING]
-> **Upgrading from an older tag (e.g. 1.3.0)?** Rackpad migrates its SQLite schema on upgrade and downgrades aren't supported. Back up `/mnt/tank/configs/rackpad` first and read the upstream [upgrade precautions](https://github.com/kobii-git/rackpad/blob/main/INSTALL.md#before-upgrading-to-185) before bumping the tag.
+> **Upgrading from an older tag (e.g. 1.3.0)?** Rackpad migrates its SQLite schema on upgrade and downgrades aren't supported. Back up `/mnt/tank/configs/rackpad` first and read the upstream [upgrade precautions](https://github.com/kobii-git/rackpad/blob/main/INSTALL.md) and [1.10.0 release notes](https://github.com/kobii-git/rackpad/blob/main/docs/releases/v1.10.0.md) before bumping the tag.
 
 Open `http://<your-host>:3000` and create the initial admin account — on first boot there are no users, so the first account you make becomes the admin. You'll then be asked whether to start empty or preload the expanded demo environment (handy for a first look).
 

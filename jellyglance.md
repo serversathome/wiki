@@ -2,7 +2,7 @@
 title: JellyGlance
 description: A guide to deploy JellyGlance
 published: true
-date: '2026-11-04T23:32:15.934Z'
+date: '2026-12-23T17:02:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-08-05T20:28:45.437Z'
@@ -21,7 +21,7 @@ The project is inspired by **Jellystat**, but adds request triage, per-user prof
 ```yaml
 services:
   jellyglance-db:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: jellyglance-db
     restart: unless-stopped
     shm_size: "1gb"
@@ -30,7 +30,7 @@ services:
       POSTGRES_PASSWORD: change-me
       POSTGRES_DB: jellyglance
     volumes:
-      - /mnt/tank/configs/jellyglance/postgres:/var/lib/postgresql/data
+      - /mnt/tank/configs/jellyglance/postgres:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready --dbname=jellyglance --username=postgres"]
       interval: 10s
@@ -66,6 +66,9 @@ services:
 2. Replace `JWT_SECRET` with a long random string. Generate one with `openssl rand -base64 48`.
 3. Set `TZ` to your timezone so timestamps and scheduled tasks line up.
 ::
+
+> [!CAUTION]
+> **Already running JellyGlance?** This compose now uses Postgres 19, which can't read an existing Postgres 16 folder. Keep `image: postgres:16-alpine` and the old `/var/lib/postgresql/data` mount, or dump the database and restore it into a new, empty folder.
 
 
 # 2 · Configuration
