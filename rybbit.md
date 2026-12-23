@@ -2,7 +2,7 @@
 title: Rybbit
 description: A guide to deploying Rybbit
 published: true
-date: '2026-11-04T23:31:41.473Z'
+date: '2026-12-23T17:22:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-24T19:52:22.810Z'
@@ -124,7 +124,7 @@ http {
 ```yaml
 services:
   rybbit_clickhouse:
-    image: clickhouse/clickhouse-server:26.3.17.4
+    image: clickhouse/clickhouse-server:26.3.62.3
     container_name: rybbit_clickhouse
     user: "568:568"
     volumes:

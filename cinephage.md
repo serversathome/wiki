@@ -2,7 +2,7 @@
 title: Cinephage
 description: A guide to deploying Cinephage
 published: true
-date: '2026-11-04T23:32:01.080Z'
+date: '2026-12-23T16:00:04.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:03:39.889Z'
@@ -10,23 +10,25 @@ dateCreated: '2026-01-15T15:03:39.889Z'
 
 # What is Cinephage?
 
-**Cinephage** is an all-in-one, self-hosted media management application that consolidates the functionality of Radarr, Sonarr, Prowlarr, and Bazarr into a single unified platform. The name comes from the Greek *cine* (film) + *phage* (to devour) — a film devourer.
+**Cinephage** is an all-in-one, self-hosted media management application that consolidates the functionality of Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, and Overseerr into a single unified platform. The name comes from the Greek *cine* (film) + *phage* (to devour) — a film devourer.
 
-Instead of juggling multiple *arr apps with their own databases and configurations, Cinephage gives you one database, one interface, and one configuration to manage your entire media workflow. It features built-in indexer support (20+), smart quality scoring with 100+ format attributes, automated subtitle fetching from 8 providers in 80+ languages, and a modern UI built with SvelteKit 5 and TailwindCSS 4.
+Instead of juggling multiple *arr apps with their own databases and configurations, Cinephage gives you one database, one interface, and one configuration to manage your entire media workflow. It features built-in indexer support, smart quality scoring, music library management, media requests, live TV, and automated subtitle fetching from 13 providers.
 
-Key highlights include `.strm` file support for streaming without downloading, Torznab/Newznab support for external indexer integration, support for multiple download clients (qBittorrent, SABnzbd, NZBGet, NZBMount), and automated monitoring for missing content and quality upgrades.
+Key highlights include `.strm` file support for streaming without downloading, Torznab/Newznab support for external indexer integration, support for multiple download clients (qBittorrent, Transmission, Deluge, SABnzbd, NZBGet, and more), and automated monitoring for missing content and quality upgrades.
 
 > [!WARNING]
-> Cinephage is currently a **work in progress**. Early adopters are welcome, but expect some rough edges. Check the [GitHub repo](https://github.com/MoldyTaint/Cinephage) for the latest status.
+> Cinephage is currently a **work in progress**. Early adopters are welcome, but expect some rough edges. Check the [GitHub repo](https://github.com/Cinephage/Cinephage) for the latest status.
 
 # :logos:docker-icon: 1 · Deploy Cinephage
 
 ```yaml
 services:
   cinephage:
-    image: ghcr.io/moldytaint/cinephage:0.10
+    image: ghcr.io/cinephage/cinephage:latest
     container_name: cinephage
     restart: unless-stopped
+    init: true
+    shm_size: 256m
     security_opt:
       - no-new-privileges:true
     ports:
@@ -49,10 +51,12 @@ services:
 ::
 
 > [!NOTE]
-> The `latest` tag can't currently be pulled from GHCR, so the compose pins `0.10`.
+> The project moved to `ghcr.io/cinephage/cinephage`. The old `ghcr.io/moldytaint/cinephage` image no longer gets updates, so change the image name if you deployed it before. Back up `/mnt/tank/configs/cinephage` first.
+>
+> `shm_size` gives the built-in captcha-solving browser enough shared memory. Without it, the browser can crash.
 
 > [!WARNING]
-> Both Cinephage and your download client must mount the **same download directory** for imports to work correctly.
+> Both Cinephage and your download client must mount the **same download directory** for imports to work correctly. This compose expects your downloads to live under `/mnt/tank/media`, so hardlinks work too.
 
 
 # 2 · Configuration
@@ -63,7 +67,7 @@ On first launch, Cinephage will walk you through a setup wizard:
 
 ::block-steps
 1. **TMDB API Key** — Get a free API key at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api). This is used for all metadata, artwork, and content discovery.
-2. **Download Client** — Configure your download client connection (qBittorrent, SABnzbd, NZBGet, or NZBMount). Make sure the download directory matches what you mounted in the compose file.
+2. **Download Client** — Configure your download client connection (qBittorrent, SABnzbd, NZBGet, etc.). Make sure the download directory matches what you mounted in the compose file.
 3. **Root Folders** — Set up your root folders for movies and TV shows (e.g., `/media/movies` and `/media/tv`).
 4. **Indexers** — Enable the built-in indexers you want to use, or add Torznab/Newznab endpoints for Prowlarr/Jackett integration.
 ::
@@ -84,7 +88,7 @@ Custom quality profiles are currently a work in progress.
 
 ## 2.3 Subtitles
 
-Cinephage supports 8 subtitle providers with 80+ languages. Subtitles can be configured to auto-search on import with language profile preferences. Navigate to **Settings → Subtitles** to configure your preferred providers and languages.
+Cinephage supports 13 subtitle providers. Subtitles can be configured to auto-search on import with language profile preferences. Navigate to **Settings → Subtitles** to configure your preferred providers and languages.
 
 ## 2.4 Monitoring
 

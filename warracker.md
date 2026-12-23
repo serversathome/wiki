@@ -2,7 +2,7 @@
 title: Warracker
 description: A guide to deploying Warracker
 published: true
-date: '2026-11-04T23:31:58.182Z'
+date: '2026-12-23T17:04:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:09:22.115Z'
@@ -66,14 +66,16 @@ services:
 ### ** Database Configuration**
 
 # Database connection settings
+# DB_USER and DB_PASSWORD are required, Warracker won't start without them.
+# They must match POSTGRES_USER and POSTGRES_PASSWORD below.
 DB_HOST=warrackerdb
 DB_NAME=warranty_db
 DB_USER=warranty_user
 DB_PASSWORD=warranty_password
 
-# Database admin credentials (used for migrations and setup)
-DB_ADMIN_USER=warracker_admin
-DB_ADMIN_PASSWORD=change_this_password_in_production
+# Optional: set both if you want migrations to create a separate PostgreSQL admin role
+# DB_ADMIN_USER=warracker_admin
+# DB_ADMIN_PASSWORD=your_secure_admin_password
 
 # PostgreSQL-specific settings (for the database container)
 POSTGRES_DB=warranty_db
@@ -124,6 +126,9 @@ MAX_UPLOAD_MB=32
 
 # Nginx maximum body size (should match or exceed MAX_UPLOAD_MB)
 NGINX_MAX_BODY_SIZE_VALUE=32M
+
+# Languages for reading text from invoices, separated by + (e.g. eng+deu+fra)
+OCR_LANGUAGES=eng
 
 
 ### **Performance & Memory Configuration**

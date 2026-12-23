@@ -2,7 +2,7 @@
 title: Linkwarden
 description: A guide to deploying Linkwarden
 published: true
-date: '2026-11-04T23:32:21.965Z'
+date: '2026-12-23T17:24:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:57.751Z'
@@ -46,16 +46,20 @@ services:
       - /mnt/tank/configs/linkwarden/data:/data/data
   
   meilisearch:
-    image: getmeili/meilisearch:v1.12.8
+    image: getmeili/meilisearch:v1.13.3
     restart: unless-stopped
     environment:
       - MEILI_MASTER_KEY=VERY_SENSITIVE_MEILI_MASTER_KEY
+      - MEILI_EXPERIMENTAL_DUMPLESS_UPGRADE=true # Upgrades a search index made by Meilisearch v1.12
     volumes:
       - /mnt/tank/configs/linkwarden/meili_data:/meili_data
 ```
 
 > [!WARNING]
 > Replace `VERY_SENSITIVE_SECRET` and both copies of `VERY_SENSITIVE_MEILI_MASTER_KEY` with random strings (generate each with `openssl rand -hex 32`). The two `MEILI_MASTER_KEY` values must match, and `admin` in `DATABASE_URL` must match `POSTGRES_PASSWORD`.
+
+> [!NOTE]
+> **Already running Linkwarden?** Back up `/mnt/tank/configs/linkwarden/meili_data` before you move Meilisearch from v1.12 to v1.13. Without `MEILI_EXPERIMENTAL_DUMPLESS_UPGRADE=true` it won't start on the older index.
 
 ::
 

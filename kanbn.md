@@ -2,7 +2,7 @@
 title: Kan
 description: A guide to deploying Kan.bn in docker
 published: true
-date: '2026-11-04T16:17:22.098Z'
+date: '2026-12-23T17:21:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:05:45.849Z'
@@ -45,8 +45,6 @@ services:
       POSTGRES_DB: kan_db
       POSTGRES_USER: kan
       POSTGRES_PASSWORD: your_postgres_password
-    ports:
-      - 5432:5432
     volumes:
       - /mnt/tank/configs/kanbn:/var/lib/postgresql/data
     healthcheck:

@@ -2,7 +2,7 @@
 title: CatalogIT
 description: A guide to deploying CatalogIT
 published: true
-date: '2026-11-04T16:23:42.927Z'
+date: '2026-12-23T17:11:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-05-30T10:30:25.104Z'
@@ -53,7 +53,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: jonymaster/catalogit-api:${CATALOGIT_TAG:-1.6.3}
+    image: jonymaster/catalogit-api:${CATALOGIT_TAG:-1.7.1}
     container_name: catalogit-api
     ports:
       - "8000:8000"
@@ -88,7 +88,7 @@ services:
     restart: unless-stopped
 
   ui:
-    image: jonymaster/catalogit-ui:${CATALOGIT_TAG:-1.6.3}
+    image: jonymaster/catalogit-ui:${CATALOGIT_TAG:-1.7.1}
     container_name: catalogit-ui
     ports:
       - "8080:80"

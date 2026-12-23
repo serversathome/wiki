@@ -2,7 +2,7 @@
 title: Sure
 description: A guide to deploy Sure
 published: true
-date: '2026-11-04T23:31:41.146Z'
+date: '2026-12-23T17:01:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-08-06T14:22:23.744Z'
@@ -24,6 +24,10 @@ x-db-env: &db_env
 x-rails-env: &rails_env
   <<: *db_env
   SECRET_KEY_BASE: ${SECRET_KEY_BASE:?generate with openssl rand -hex 64}
+  # Optional: set all three or none
+  ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:-}
+  ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:-}
+  ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:-}
   SELF_HOSTED: "true"
   RAILS_FORCE_SSL: ${RAILS_FORCE_SSL:-false}
   RAILS_ASSUME_SSL: ${RAILS_ASSUME_SSL:-false}
@@ -70,11 +74,11 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:16
+    image: postgres:18
     container_name: sure-db
     restart: unless-stopped
     volumes:
-      - /mnt/tank/configs/sure/postgres:/var/lib/postgresql/data
+      - /mnt/tank/configs/sure/postgres:/var/lib/postgresql
     environment:
       <<: *db_env
     healthcheck:
@@ -98,6 +102,11 @@ services:
 
 > [!NOTE]
 > If your pool is named something besides `tank`, change the left side of each volume path.
+
+> [!CAUTION]
+> **Already running Sure?** This compose now uses Postgres 18, which can't read an existing Postgres 16 folder. Keep `image: postgres:16` and the old `/var/lib/postgresql/data` mount on your `db` service, or follow the upstream [Postgres upgrade steps](https://github.com/we-promise/sure/blob/main/docs/hosting/docker.md#postgresql-major-version-upgrades) first.
+>
+> Keep your existing `SECRET_KEY_BASE`, and leave the three `ACTIVE_RECORD_ENCRYPTION_*` values empty. Changing any of them makes data that is already encrypted unreadable.
 
 Create your `.env` alongside the compose file:
 

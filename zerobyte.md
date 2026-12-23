@@ -2,7 +2,7 @@
 title: Zero Byte
 description: A guide to deploying Zerobyte
 published: true
-date: '2026-11-04T16:24:20.126Z'
+date: '2026-12-23T17:16:00.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:09:47.387Z'
@@ -20,7 +20,7 @@ Zerobyte is a backup automation tool that helps you save your data across multip
 ```yaml
 services:
   zerobyte:
-    image: ghcr.io/nicotsx/zerobyte:v0.43
+    image: ghcr.io/nicotsx/zerobyte:v0.47
     container_name: zerobyte
     restart: unless-stopped
     cap_add:

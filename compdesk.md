@@ -2,7 +2,7 @@
 title: CompDesk
 description: A guide to deploying CompDesk
 published: true
-date: '2026-11-04T23:32:05.964Z'
+date: '2026-12-23T16:00:05.000Z'
 tags: []
 editor: markdown
 dateCreated: '2026-09-28T18:10:28.190Z'
@@ -31,7 +31,7 @@ chown -R 568:568 /mnt/tank/configs/compdesk
 ```yaml
 services:
   config-init:
-    image: ghcr.io/tahahydra/compdesk:0.9.0-beta.4.2
+    image: ghcr.io/tahahydra/compdesk:0.8.4
     container_name: compdesk-init
     user: root
     restart: "no"
@@ -79,7 +79,7 @@ services:
     stop_grace_period: 30s
 
   compdesk:
-    image: ghcr.io/tahahydra/compdesk:0.9.0-beta.4.2
+    image: ghcr.io/tahahydra/compdesk:0.8.4
     container_name: compdesk
     user: "568:568"
     restart: on-failure:5
@@ -126,7 +126,10 @@ services:
 ::
 
 > [!WARNING]
-> This guide pins `0.9.0-beta.4.2` instead of `latest` on purpose. CompDesk only publishes a `latest` tag for stable releases, and every release so far is a beta, so `latest` does not exist yet. When you update, check the [GitHub releases page](https://github.com/TahaHydra/CompDesk/releases) and read the release notes for every beta you skip. Upstream also attaches a version-pinned `docker-compose.yml` to each release, so compare it against yours for new settings.
+> This guide pins `0.8.4` because CompDesk has no `latest` tag yet. When you update, check the [GitHub releases page](https://github.com/TahaHydra/CompDesk/releases) and read the notes for every release you skip. Each release also has a version-pinned `docker-compose.yml` attached, so compare it against yours for new settings.
+
+> [!WARNING]
+> Coming from a `0.9.0-beta` version? CompDesk changed its numbering, so `0.8.4` is **newer** than every `0.9.0-beta` release. Back up the whole `/mnt/tank/configs/compdesk` folder with the stack stopped before you change the tag, then follow the [upgrade guide](https://github.com/TahaHydra/CompDesk/blob/v0.8.4/docs/UPGRADING.md).
 
 > [!CAUTION]
 > CompDesk must be served over **HTTPS** anywhere other than `localhost`. That is why this compose sets `SETUP_PUBLIC_ORIGIN` and `SETUP_TRUST_PROXY`. Only enable `SETUP_TRUST_PROXY` when the proxy or tunnel is the only way in and it overwrites the forwarded host and protocol headers.
