@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-12-29T16:41:27.884Z'
+date: '2026-12-29T16:41:40.778Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -37,7 +37,7 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
 ::block-tab{label="TrueNAS 27 LXC" icon="simple-icons:linuxcontainers"}
 
 ::block-steps
-1. **First time only**: go to **Virtualization → Containers → Global Configuration** and set:
+1. **First time only**: go to **Containers → Global Configuration** and set:
     - **Preferred Pool** = the pool you want container rootfs on
     - **Bridge** = the bridge your LAN is on (e.g. `br1`). If you don't have one yet, make one in **Network → Interfaces** first.
 1. Create the dataset for PBS backups: **Datasets → Add Dataset**, parent = your pool, name = `pbs`, preset = **Generic**, save. Leave the default permissions. The next step fixes them.
