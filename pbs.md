@@ -2,7 +2,7 @@
 title: Proxmox Backup Server
 description: A guide to deploying Proxmox Backup Server
 published: true
-date: '2026-12-10T10:12:47.692Z'
+date: '2026-12-29T16:41:27.884Z'
 tags: []
 editor: markdown
 dateCreated: '2026-01-15T15:07:02.183Z'
@@ -45,8 +45,9 @@ Using PBS is almost always better than backing up Proxmox VMs directly to a True
     ```bash
     sudo chown 2147000035:2147000035 /mnt/<pool>/pbs && sudo chmod 770 /mnt/<pool>/pbs
     ```
-1. Create the container: **Virtualization → Containers → Add**
+1. Create the container: **Containers → Create New Container**
     - **Name**: `pbs`
+    - **Image → Browse Catalog → Search Images**: `trixie`
     - **Save**
     - Under **Filesystem Devices**, click **Add → Filesystem** and fill in:
 
